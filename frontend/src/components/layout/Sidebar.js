@@ -41,29 +41,30 @@ const navigation = [
         href: "/admissions",
         count: 24,
       },
-    {
-  label: "Programs & Courses",
-  icon: BookOpen,
-  href: "/programs",
-},
-     {
-  label: "Course Registration",
-  icon: ClipboardList,
-  href: "/registration",
-},
+      {
+        label: "Programs & Courses",
+        icon: BookOpen,
+        href: "/programs",
+      },
+      {
+        label: "Course Registration",
+        icon: ClipboardList,
+        href: "/registration",
+      },
     ],
   },
   {
     title: "ACADEMIC MANAGEMENT",
     items: [
-     {
-  label: "Timetable",
-  icon: CalendarDays,
-  href: "/timetable",
-},
+      {
+        label: "Timetable",
+        icon: CalendarDays,
+        href: "/timetable",
+      },
       {
         label: "Academic Records",
         icon: FileText,
+        href: "/academic-records",
       },
       {
         label: "Graduation",
@@ -98,16 +99,15 @@ const navigation = [
   },
 ];
 
-export default function Sidebar({ open, onClose }) {
+export default function Sidebar({ open = false, onClose = () => {} }) {
   const pathname = usePathname();
-
-  // Prevent server/client active-state mismatch
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
+  // Active navigation detection
   const isActive = (item) => {
     if (!mounted || !item.href) return false;
 
@@ -121,15 +121,21 @@ export default function Sidebar({ open, onClose }) {
     );
   };
 
+  // Navigation item
   const renderNavigationItem = (item) => {
     const Icon = item.icon;
     const active = isActive(item);
 
-    const className = `group relative flex h-[42px] w-full items-center gap-3 rounded-lg px-3 text-left text-[12px] transition-all duration-200 ${
-      active
-        ? "bg-white/[0.13] text-white"
-        : "text-[#C8BBD2] hover:bg-white/[0.07] hover:text-white"
-    }`;
+    const className = `
+      group relative flex h-[42px] w-full items-center gap-3
+      rounded-lg px-3 text-left text-[12px]
+      transition-all duration-200
+      ${
+        active
+          ? "bg-white/[0.13] text-white"
+          : "text-[#C8BBD2] hover:bg-white/[0.07] hover:text-white"
+      }
+    `;
 
     const content = (
       <>
@@ -166,7 +172,6 @@ export default function Sidebar({ open, onClose }) {
       </>
     );
 
-    // Always render links as links
     if (item.href) {
       return (
         <Link
@@ -181,7 +186,6 @@ export default function Sidebar({ open, onClose }) {
       );
     }
 
-    // Items without routes remain disabled/coming soon
     return (
       <button
         key={item.label}
@@ -197,7 +201,7 @@ export default function Sidebar({ open, onClose }) {
 
   return (
     <>
-      {/* Mobile overlay */}
+      {/* Mobile Overlay */}
       {open && (
         <div
           className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden"
@@ -208,9 +212,15 @@ export default function Sidebar({ open, onClose }) {
 
       {/* Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex h-dvh w-[250px] flex-col bg-[#280A47] text-white transition-transform duration-300 ${
-          open ? "translate-x-0" : "-translate-x-full"
-        } lg:translate-x-0`}
+        className={`
+          fixed inset-y-0 left-0 z-50
+          flex h-dvh w-[250px] flex-col
+          overflow-hidden
+          bg-[#280A47] text-white
+          transition-transform duration-300
+          ${open ? "translate-x-0" : "-translate-x-full"}
+          lg:translate-x-0
+        `}
       >
         {/* Branding */}
         <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-white/[0.08] px-5">
@@ -244,7 +254,7 @@ export default function Sidebar({ open, onClose }) {
           </button>
         </div>
 
-        {/* Scrollable navigation */}
+        {/* Navigation */}
         <nav className="sidebar-navigation min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-5">
           {navigation.map((group) => (
             <div key={group.title} className="mb-6">
@@ -261,7 +271,7 @@ export default function Sidebar({ open, onClose }) {
           ))}
         </nav>
 
-        {/* Fixed bottom profile */}
+        {/* Bottom Profile */}
         <div className="shrink-0 border-t border-white/[0.08] bg-[#280A47] p-3">
           <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.06] p-3">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F0B556]/15 text-sm font-bold text-[#F0B556]">
