@@ -4,6 +4,9 @@ const cors = require("cors");
 const helmet = require("helmet");
 const cookieParser = require("cookie-parser");
 
+// Import API routes
+const departmentRoutes = require("./routes/departmentRoutes");
+
 const app = express();
 
 // Security middleware
@@ -22,6 +25,9 @@ app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
+// API routes
+app.use("/api/departments", departmentRoutes);
+
 // API health check
 app.get("/api/health", (req, res) => {
   res.status(200).json({
@@ -36,6 +42,24 @@ app.get("/", (req, res) => {
   res.json({
     success: true,
     message: "Welcome to PI-NC Student Information System API",
+  });
+});
+
+// 404 handler
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "API endpoint not found",
+  });
+});
+
+// Global error handler
+app.use((err, req, res, next) => {
+  console.error("Server error:", err);
+
+  res.status(err.status || 500).json({
+    success: false,
+    message: err.status ? err.message : "Internal server error",
   });
 });
 

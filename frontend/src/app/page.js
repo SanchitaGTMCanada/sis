@@ -1,470 +1,682 @@
 
 "use client";
 
-import DashboardLayout from "@/components/layout/DashboardLayout";
-
+import Link from "next/link";
 import {
-  Users,
-  ClipboardList,
-  BookOpen,
-  GraduationCap,
+  Plus,
   ArrowUpRight,
+  ArrowRight,
+  Users,
+  GraduationCap,
+  BookOpen,
+  ClipboardList,
+  Wallet,
+  CalendarDays,
   Clock3,
   CheckCircle2,
-  CircleAlert,
   TrendingUp,
-  Plus,
-  CalendarCheck,
+  UserPlus,
+  FileText,
+  Building2,
   MoreHorizontal,
+  ChevronRight,
+  BookMarked,
+  Activity,
+  Sparkles,
 } from "lucide-react";
 
-// Dashboard statistics
-const statistics = [
+const stats = [
   {
     title: "Total Students",
     value: "1,250",
     change: "+12.5%",
-    description: "Compared to last term",
+    description: "Compared to last year",
     icon: Users,
-    color: "purple",
+    color: "bg-purple-100 text-purple-700",
   },
   {
-    title: "Applications",
-    value: "86",
+    title: "Total Admissions",
+    value: "486",
     change: "+8.2%",
-    description: "Applications received",
-    icon: ClipboardList,
-    color: "red",
+    description: "Current academic year",
+    icon: UserPlus,
+    color: "bg-amber-100 text-amber-700",
   },
   {
     title: "Active Programs",
     value: "18",
-    change: "Active",
-    description: "Currently available",
+    change: "+2",
+    description: "Across all departments",
     icon: BookOpen,
-    color: "gold",
+    color: "bg-blue-100 text-blue-700",
   },
   {
     title: "Graduates",
     value: "245",
-    change: "+15.4%",
-    description: "This academic year",
+    change: "+15.3%",
+    description: "Previous academic year",
     icon: GraduationCap,
-    color: "sage",
+    color: "bg-emerald-100 text-emerald-700",
   },
 ];
 
-// Recent activities
+const enrollmentData = [
+  { month: "Jan", students: 45 },
+  { month: "Feb", students: 62 },
+  { month: "Mar", students: 55 },
+  { month: "Apr", students: 78 },
+  { month: "May", students: 65 },
+  { month: "Jun", students: 90 },
+  { month: "Jul", students: 72 },
+  { month: "Aug", students: 100 },
+  { month: "Sep", students: 82 },
+  { month: "Oct", students: 115 },
+  { month: "Nov", students: 95 },
+  { month: "Dec", students: 125 },
+];
+
+const departments = [
+  { name: "Computer Science", students: 420, percentage: 84 },
+  { name: "Business Administration", students: 310, percentage: 62 },
+  { name: "Engineering", students: 245, percentage: 49 },
+  { name: "Arts & Humanities", students: 180, percentage: 36 },
+  { name: "Other Departments", students: 95, percentage: 19 },
+];
+
+const admissionStages = [
+  { label: "Applications Received", count: 486, percentage: 100 },
+  { label: "Under Review", count: 124, percentage: 26 },
+  { label: "Approved", count: 268, percentage: 55 },
+  { label: "Pending Documents", count: 64, percentage: 13 },
+  { label: "Rejected", count: 30, percentage: 6 },
+];
+
 const activities = [
   {
-    name: "New student application",
-    detail: "Business Administration",
-    time: "10 min ago",
-    status: "Pending",
-    initials: "SA",
-    color: "purple",
+    title: "New student registered",
+    description: "Olivia Johnson registered for Computer Science",
+    time: "10 minutes ago",
+    icon: UserPlus,
+    color: "bg-purple-100 text-purple-700",
   },
   {
-    name: "Student registration",
-    detail: "New student record created",
-    time: "35 min ago",
-    status: "Completed",
-    initials: "SR",
-    color: "green",
+    title: "Admission approved",
+    description: "Admission application #ADM-2026-1048 approved",
+    time: "35 minutes ago",
+    icon: CheckCircle2,
+    color: "bg-emerald-100 text-emerald-700",
   },
   {
-    name: "Academic document uploaded",
-    detail: "Transcript verification",
+    title: "Academic record updated",
+    description: "Semester 4 results have been updated",
     time: "1 hour ago",
-    status: "Review",
-    initials: "AD",
-    color: "gold",
+    icon: BookMarked,
+    color: "bg-blue-100 text-blue-700",
   },
   {
-    name: "Fee payment received",
-    detail: "Tuition payment recorded",
-    time: "2 hours ago",
-    status: "Completed",
-    initials: "FP",
-    color: "red",
+    title: "New program added",
+    description: "Data Science program added to the catalogue",
+    time: "3 hours ago",
+    icon: BookOpen,
+    color: "bg-amber-100 text-amber-700",
   },
 ];
 
-// Icon background styles
-const iconStyles = {
-  purple: "bg-[#F1EAF7] text-[#280A47]",
-  red: "bg-[#FBECEE] text-[#B02D30]",
-  gold: "bg-[#FBF2DF] text-[#A87925]",
-  sage: "bg-[#EDF1EA] text-[#687C5F]",
-};
+const tasks = [
+  {
+    title: "Review pending admissions",
+    detail: "24 applications waiting for review",
+    priority: "High",
+    icon: ClipboardList,
+  },
+  {
+    title: "Verify student documents",
+    detail: "12 student documents need verification",
+    priority: "Medium",
+    icon: FileText,
+  },
+  {
+    title: "Update semester timetable",
+    detail: "Semester 2 timetable is incomplete",
+    priority: "Medium",
+    icon: CalendarDays,
+  },
+];
 
-// Activity initials styles
-const activityStyles = {
-  purple: "bg-[#F1EAF7] text-[#280A47]",
-  green: "bg-[#EDF5EF] text-[#527A5B]",
-  gold: "bg-[#FBF2DF] text-[#A87925]",
-  red: "bg-[#FBECEE] text-[#B02D30]",
-};
+const events = [
+  {
+    day: "05",
+    month: "DEC",
+    title: "Faculty Meeting",
+    time: "10:00 AM - 11:30 AM",
+    location: "Conference Room",
+  },
+  {
+    day: "08",
+    month: "DEC",
+    title: "Student Orientation",
+    time: "09:00 AM - 12:00 PM",
+    location: "Main Auditorium",
+  },
+  {
+    day: "12",
+    month: "DEC",
+    title: "Semester Examination",
+    time: "10:00 AM onwards",
+    location: "Examination Hall",
+  },
+];
 
-// Application status styles
-const statusStyles = {
-  Completed: "bg-[#EDF5EF] text-[#527A5B]",
-  Pending: "bg-[#FBF2DF] text-[#A87925]",
-  Review: "bg-[#F1EAF7] text-[#280A47]",
-};
+const quickLinks = [
+  {
+    title: "Add Student",
+    description: "Create a student profile",
+    href: "/students",
+    icon: UserPlus,
+    color: "bg-purple-100 text-purple-700",
+  },
+  {
+    title: "Admissions",
+    description: "Manage applications",
+    href: "/admissions",
+    icon: ClipboardList,
+    color: "bg-amber-100 text-amber-700",
+  },
+  {
+    title: "Programs",
+    description: "Manage courses",
+    href: "/programs",
+    icon: BookOpen,
+    color: "bg-blue-100 text-blue-700",
+  },
+  {
+    title: "Academic Records",
+    description: "Manage student grades",
+    href: "/academic-records",
+    icon: GraduationCap,
+    color: "bg-emerald-100 text-emerald-700",
+  },
+  {
+    title: "Timetable",
+    description: "View class schedules",
+    href: "/timetable",
+    icon: CalendarDays,
+    color: "bg-pink-100 text-pink-700",
+  },
+  {
+    title: "Finance",
+    description: "Manage student fees",
+    href: "/finance",
+    icon: Wallet,
+    color: "bg-orange-100 text-orange-700",
+  },
+];
+
+function SectionTitle({ title, subtitle, action, href = "#" }) {
+  return (
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 className="text-base font-bold text-[#280A47]">{title}</h2>
+        {subtitle && (
+          <p className="mt-1 text-xs text-slate-500">{subtitle}</p>
+        )}
+      </div>
+
+      {action && (
+        <Link
+          href={href}
+          className="inline-flex items-center gap-1 text-xs font-semibold text-[#70439A] transition hover:text-[#F0B556]"
+        >
+          {action}
+          <ArrowRight size={14} />
+        </Link>
+      )}
+    </div>
+  );
+}
+
+function Card({ children, className = "" }) {
+  return (
+    <div
+      className={`rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_4px_24px_rgba(40,10,71,0.04)] ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
+
+function StatCard({ item }) {
+  const Icon = item.icon;
+
+  return (
+    <div className="group rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_4px_24px_rgba(40,10,71,0.04)] transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+      <div className="flex items-start justify-between">
+        <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${item.color}`}>
+          <Icon size={21} />
+        </div>
+
+        <button
+          type="button"
+          aria-label={`More options for ${item.title}`}
+          className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100"
+        >
+          <MoreHorizontal size={19} />
+        </button>
+      </div>
+
+      <div className="mt-5">
+        <p className="text-sm font-medium text-slate-500">{item.title}</p>
+        <h3 className="mt-1 text-2xl font-bold tracking-tight text-[#280A47]">
+          {item.value}
+        </h3>
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-2">
+        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-bold text-emerald-700">
+          <TrendingUp size={12} />
+          {item.change}
+        </span>
+        <span className="text-[11px] text-slate-400">{item.description}</span>
+      </div>
+    </div>
+  );
+}
 
 export default function Dashboard() {
+  const maxEnrollment = Math.max(
+    ...enrollmentData.map((item) => item.students)
+  );
+
   return (
-<>
+    <div className="min-h-screen w-full bg-[#F8F6FB] px-2 py-5 sm:px-3 lg:px-4">
+      <div className="w-full space-y-6">
 
-      {/* Welcome banner */}
-      <section className="relative mb-8 overflow-hidden rounded-2xl bg-[#280A47] px-6 py-8 text-white shadow-xl shadow-[#280A47]/10 sm:px-9 sm:py-10">
+        {/* Welcome Banner */}
+        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#280A47] via-[#42166B] to-[#60328A] p-6 text-white shadow-xl sm:p-8">
+          <div className="pointer-events-none absolute -right-16 -top-28 h-80 w-80 rounded-full border-[45px] border-white/5" />
+          <div className="pointer-events-none absolute -bottom-32 right-1/4 h-64 w-64 rounded-full bg-[#F0B556]/10 blur-3xl" />
 
-        {/* Decorative circles */}
-        <div className="pointer-events-none absolute -right-10 -top-32 h-80 w-80 rounded-full border border-white/[0.08]" />
-
-        <div className="pointer-events-none absolute -right-2 -top-20 h-64 w-64 rounded-full border border-white/[0.08]" />
-
-        <div className="pointer-events-none absolute -bottom-32 right-48 h-72 w-72 rounded-full bg-[#B02D30]/20 blur-3xl" />
-
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-6">
-
-          <div className="max-w-2xl">
-
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5">
-
-              <span className="h-1.5 w-1.5 rounded-full bg-[#F0B556]" />
-
-              <span className="text-[10px] font-semibold tracking-wide text-white/80">
-                INSTITUTIONAL OVERVIEW
-              </span>
-
-            </div>
-
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-[34px]">
-              Welcome back, Administrator
-            </h1>
-
-            <p className="mt-3 max-w-xl text-xs leading-6 text-white/65 sm:text-sm">
-              Manage student information, admissions and academic
-              operations from your central institutional workspace.
-            </p>
-
-            {/* Banner buttons */}
-            <div className="mt-6 flex flex-wrap gap-3">
-
-              <button className="flex items-center gap-2 rounded-xl bg-[#F0B556] px-4 py-3 text-xs font-bold text-[#280A47] transition hover:bg-[#F7C979]">
-                <Plus size={16} />
-                Quick action
-              </button>
-
-              <button className="flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-xs font-semibold text-white transition hover:bg-white/15">
-                <CalendarCheck size={16} />
-                Academic calendar
-              </button>
-
-            </div>
-
-          </div>
-
-          {/* Banner illustration */}
-          <div className="hidden items-center justify-center rounded-2xl border border-white/10 bg-white/[0.07] p-7 lg:flex">
-            <GraduationCap
-              size={90}
-              strokeWidth={1}
-              className="text-[#F0B556]"
-            />
-          </div>
-
-        </div>
-      </section>
-
-      {/* Dashboard heading */}
-      <section className="mb-5 flex items-center justify-between gap-4">
-
-        <div>
-          <h2 className="text-lg font-bold tracking-tight">
-            Dashboard Overview
-          </h2>
-
-          <p className="mt-1 text-xs text-[#89818E]">
-            Key institutional statistics and performance
-          </p>
-        </div>
-
-        <div className="hidden rounded-lg border border-[#EAE4D9] bg-white px-3 py-2 text-[11px] text-[#716B76] sm:block">
-          Academic Year 2026
-        </div>
-
-      </section>
-
-      {/* Statistics cards */}
-      <section className="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-
-        {statistics.map((item) => {
-          const Icon = item.icon;
-
-          return (
-            <div
-              key={item.title}
-              className="group rounded-2xl border border-[#EAE4D9]/80 bg-white p-5 shadow-[0_3px_15px_rgba(40,10,71,0.025)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_12px_30px_rgba(40,10,71,0.08)]"
-            >
-
-              {/* Card heading */}
-              <div className="flex items-center justify-between">
-
-                <p className="text-xs font-semibold text-[#89818E]">
-                  {item.title}
-                </p>
-
-                <div className={`rounded-xl p-3 ${iconStyles[item.color]}`}>
-                  <Icon size={20} strokeWidth={1.8} />
-                </div>
-
+          <div className="relative z-10 flex flex-col justify-between gap-7 lg:flex-row lg:items-center">
+            <div className="max-w-2xl">
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-[#F8D99E]">
+                <Sparkles size={14} />
+                Student Information System
               </div>
 
-              {/* Card value */}
-              <div className="mt-5 flex items-end justify-between">
+              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
+                Welcome to your Dashboard
+              </h1>
 
-                <h3 className="text-3xl font-bold tracking-tight text-[#28212D]">
-                  {item.value}
-                </h3>
+              <p className="mt-3 max-w-xl text-sm leading-6 text-purple-100 sm:text-base">
+                Manage students, admissions, academic activities and
+                institutional performance from one central workspace.
+              </p>
 
-                <span className="mb-1 flex items-center gap-1 rounded-full bg-[#EDF5EF] px-2 py-1 text-[10px] font-bold text-[#527A5B]">
-                  <TrendingUp size={12} />
-                  {item.change}
+              <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-purple-100">
+                <span className="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2">
+                  <CalendarDays size={15} className="text-[#F0B556]" />
+                  Academic Year 2026–2027
                 </span>
-
+                <span className="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2">
+                  <Activity size={15} className="text-[#F0B556]" />
+                  Institutional Overview
+                </span>
               </div>
-
-              <p className="mt-2 text-[10px] text-[#A19AA4]">
-                {item.description}
-              </p>
-
-            </div>
-          );
-        })}
-
-      </section>
-
-      {/* Activity and overview section */}
-      <section className="grid grid-cols-1 gap-6 xl:grid-cols-[1.65fr_1fr]">
-
-        {/* Recent activity */}
-        <div className="overflow-hidden rounded-2xl border border-[#EAE4D9]/80 bg-white shadow-[0_3px_15px_rgba(40,10,71,0.025)]">
-
-          {/* Activity header */}
-          <div className="flex items-center justify-between border-b border-[#F0ECE5] px-5 py-5 sm:px-6">
-
-            <div>
-              <h3 className="text-sm font-bold">
-                Recent Activity
-              </h3>
-
-              <p className="mt-1 text-[11px] text-[#89818E]">
-                Latest updates across the institution
-              </p>
             </div>
 
-            <button
-              aria-label="More activity options"
-              className="rounded-lg p-2 text-[#89818E] transition hover:bg-[#F8F5FA] hover:text-[#280A47]"
-            >
-              <MoreHorizontal size={20} />
-            </button>
-
-          </div>
-
-          {/* Activity list */}
-          <div className="divide-y divide-[#F3F0EB]">
-
-            {activities.map((activity) => (
-              <div
-                key={activity.name}
-                className="flex items-center justify-between gap-3 px-5 py-4 transition hover:bg-[#FCFBF9] sm:px-6"
+            <div className="flex flex-wrap gap-3">
+              <Link
+                href="/students"
+                className="inline-flex items-center gap-2 rounded-xl bg-[#F0B556] px-4 py-3 text-xs font-bold text-[#280A47] shadow-lg shadow-black/10 transition hover:bg-[#F6C775]"
               >
+                <Plus size={16} />
+                Add New Student
+              </Link>
 
-                <div className="flex min-w-0 items-center gap-3">
-
-                  <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[10px] font-bold ${activityStyles[activity.color]}`}>
-                    {activity.initials}
-                  </div>
-
-                  <div className="min-w-0">
-
-                    <p className="truncate text-xs font-bold text-[#342C38]">
-                      {activity.name}
-                    </p>
-
-                    <p className="mt-1 truncate text-[10px] text-[#89818E]">
-                      {activity.detail}
-                    </p>
-
-                    <p className="mt-1.5 flex items-center gap-1 text-[9px] text-[#AAA3AC]">
-                      <Clock3 size={11} />
-                      {activity.time}
-                    </p>
-
-                  </div>
-
-                </div>
-
-                <span
-                  className={`shrink-0 rounded-full px-2.5 py-1.5 text-[9px] font-bold ${statusStyles[activity.status]}`}
-                >
-                  {activity.status}
-                </span>
-
-              </div>
-            ))}
-
-          </div>
-
-          {/* Activity footer */}
-          <div className="border-t border-[#F0ECE5] px-6 py-4">
-
-            <button className="flex items-center gap-2 text-[11px] font-bold text-[#280A47] transition hover:text-[#B02D30]">
-              View all activities
-              <ArrowUpRight size={14} />
-            </button>
-
-          </div>
-
-        </div>
-
-        {/* Right column */}
-        <div className="space-y-6">
-
-          {/* Application overview */}
-          <div className="rounded-2xl border border-[#EAE4D9]/80 bg-white p-5 shadow-[0_3px_15px_rgba(40,10,71,0.025)] sm:p-6">
-
-            <div className="mb-5">
-
-              <h3 className="text-sm font-bold">
-                Application Overview
-              </h3>
-
-              <p className="mt-1 text-[11px] text-[#89818E]">
-                Current admissions progress
-              </p>
-
+              <Link
+                href="/admissions"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-3 text-xs font-semibold text-white transition hover:bg-white/20"
+              >
+                View Admissions
+                <ArrowUpRight size={16} />
+              </Link>
             </div>
+          </div>
+        </section>
+
+        {/* Statistics */}
+        <section>
+          <SectionTitle
+            title="Institutional Overview"
+            subtitle="A snapshot of your institution's performance"
+          />
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {stats.map((item) => (
+              <StatCard key={item.title} item={item} />
+            ))}
+          </div>
+        </section>
+
+        {/* Enrollment and Departments */}
+        <section className="grid grid-cols-1 gap-5 xl:grid-cols-3">
+          <Card className="xl:col-span-2">
+            <SectionTitle
+              title="Enrollment Trends"
+              subtitle="Monthly student enrollment overview"
+              action="View Reports"
+              href="/reports"
+            />
+
+            <div className="mb-6 flex flex-wrap items-center gap-4">
+              <div>
+                <p className="text-xs text-slate-500">Total enrollments</p>
+                <p className="mt-1 text-2xl font-bold text-[#280A47]">
+                  1,084
+                </p>
+              </div>
+
+              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
+                +12.5% this year
+              </span>
+            </div>
+
+            <div className="flex h-[230px] items-end justify-between gap-2 border-b border-slate-100 px-1 pt-4">
+              {enrollmentData.map((item) => (
+                <div
+                  key={item.month}
+                  className="flex h-full flex-1 flex-col items-center justify-end gap-2"
+                >
+                  <div className="flex h-full w-full items-end justify-center">
+                    <div
+                      title={`${item.students} enrollments`}
+                      className="w-full max-w-[32px] rounded-t-lg bg-gradient-to-t from-[#70439A] to-[#B18AD2] transition-all duration-300 hover:from-[#F0B556] hover:to-[#F6D99D]"
+                      style={{
+                        height: `${(item.students / maxEnrollment) * 100}%`,
+                        minHeight: "8px",
+                      }}
+                    />
+                  </div>
+                  <span className="text-[10px] font-medium text-slate-400 sm:text-xs">
+                    {item.month}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </Card>
+
+          <Card>
+            <SectionTitle
+              title="Department Distribution"
+              subtitle="Students by department"
+            />
 
             <div className="space-y-5">
+              {departments.map((department, index) => (
+                <div key={department.name}>
+                  <div className="mb-2 flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-slate-600">
+                      {department.name}
+                    </span>
+                    <span className="text-xs font-bold text-[#280A47]">
+                      {department.students}
+                    </span>
+                  </div>
 
-              {/* Pending applications */}
-              <div className="flex items-center gap-3">
-
-                <div className="rounded-xl bg-[#FBF2DF] p-2.5 text-[#A87925]">
-                  <Clock3 size={18} />
+                  <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+                    <div
+                      className={`h-full rounded-full ${
+                        index === 0
+                          ? "bg-[#70439A]"
+                          : index === 1
+                            ? "bg-[#F0B556]"
+                            : index === 2
+                              ? "bg-[#6598C9]"
+                              : index === 3
+                                ? "bg-[#69A995]"
+                                : "bg-[#D28A9A]"
+                      }`}
+                      style={{ width: `${department.percentage}%` }}
+                    />
+                  </div>
                 </div>
-
-                <div className="flex-1">
-                  <p className="text-xs font-bold">
-                    Pending Applications
-                  </p>
-
-                  <p className="mt-1 text-[10px] text-[#89818E]">
-                    Awaiting review
-                  </p>
-                </div>
-
-                <span className="text-lg font-bold">
-                  24
-                </span>
-
-              </div>
-
-              {/* Approved applications */}
-              <div className="flex items-center gap-3">
-
-                <div className="rounded-xl bg-[#EDF5EF] p-2.5 text-[#527A5B]">
-                  <CheckCircle2 size={18} />
-                </div>
-
-                <div className="flex-1">
-                  <p className="text-xs font-bold">
-                    Approved Applications
-                  </p>
-
-                  <p className="mt-1 text-[10px] text-[#89818E]">
-                    Successfully approved
-                  </p>
-                </div>
-
-                <span className="text-lg font-bold">
-                  42
-                </span>
-
-              </div>
-
-              {/* Outstanding reviews */}
-              <div className="flex items-center gap-3">
-
-                <div className="rounded-xl bg-[#FBECEE] p-2.5 text-[#B02D30]">
-                  <CircleAlert size={18} />
-                </div>
-
-                <div className="flex-1">
-                  <p className="text-xs font-bold">
-                    Outstanding Reviews
-                  </p>
-
-                  <p className="mt-1 text-[10px] text-[#89818E]">
-                    Require attention
-                  </p>
-                </div>
-
-                <span className="text-lg font-bold">
-                  8
-                </span>
-
-              </div>
-
+              ))}
             </div>
 
-          </div>
+            <Link
+              href="/programs"
+              className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-[#E9DDF2] py-3 text-xs font-semibold text-[#70439A] transition hover:bg-[#F8F3FC]"
+            >
+              View All Departments
+              <ArrowRight size={14} />
+            </Link>
+          </Card>
+        </section>
 
-          {/* Academic information */}
-          <div className="relative overflow-hidden rounded-2xl bg-[#919B89] p-6 text-white">
+        {/* Admissions and Activity */}
+        <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+          <Card>
+            <SectionTitle
+              title="Admissions Pipeline"
+              subtitle="Current application status"
+              action="Manage Admissions"
+              href="/admissions"
+            />
 
-            {/* Decorative circles */}
-            <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full border border-white/15" />
+            <div className="space-y-5">
+              {admissionStages.map((stage, index) => (
+                <div key={stage.label}>
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="text-xs font-medium text-slate-600">
+                      {stage.label}
+                    </span>
+                    <span className="text-xs font-bold text-[#280A47]">
+                      {stage.count}
+                    </span>
+                  </div>
 
-            <div className="pointer-events-none absolute -right-4 -top-4 h-28 w-28 rounded-full border border-white/15" />
-
-            <div className="relative">
-
-              <div className="mb-4 inline-flex rounded-lg bg-white/15 p-2">
-                <GraduationCap size={21} />
-              </div>
-
-              <p className="text-[10px] font-bold uppercase tracking-[1.5px] text-white/70">
-                Academic Information
-              </p>
-
-              <h3 className="mt-2 text-xl font-bold">
-                Academic Year 2026
-              </h3>
-
-              <p className="mt-2 max-w-xs text-[11px] leading-5 text-white/80">
-                Access institutional academic schedules and
-                important academic information.
-              </p>
-
-              <button className="mt-5 flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-[10px] font-bold text-[#46543F] transition hover:bg-[#F7F7F3]">
-                Academic calendar
-                <ArrowUpRight size={14} />
-              </button>
-
+                  <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
+                    <div
+                      className={`h-full rounded-full ${
+                        index === 0
+                          ? "bg-[#70439A]"
+                          : index === 1
+                            ? "bg-[#E6B44E]"
+                            : index === 2
+                              ? "bg-emerald-500"
+                              : index === 3
+                                ? "bg-blue-400"
+                                : "bg-rose-400"
+                      }`}
+                      style={{ width: `${stage.percentage}%` }}
+                    />
+                  </div>
+                </div>
+              ))}
             </div>
+          </Card>
 
+          <Card>
+            <SectionTitle
+              title="Recent Activity"
+              subtitle="Latest updates across your institution"
+              action="View All"
+              href="/activity"
+            />
+
+            <div className="space-y-5">
+              {activities.map((activity, index) => {
+                const Icon = activity.icon;
+
+                return (
+                  <div key={index} className="flex gap-3">
+                    <div
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${activity.color}`}
+                    >
+                      <Icon size={18} />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-xs font-bold text-[#280A47]">
+                        {activity.title}
+                      </h3>
+                      <p className="mt-1 text-xs leading-5 text-slate-500">
+                        {activity.description}
+                      </p>
+                      <p className="mt-1 text-[10px] text-slate-400">
+                        {activity.time}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
+        </section>
+
+        {/* Tasks and Events */}
+        <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+          <Card>
+            <SectionTitle
+              title="Pending Tasks & Alerts"
+              subtitle="Items that need your attention"
+              action="View All Tasks"
+              href="/tasks"
+            />
+
+            <div className="space-y-3">
+              {tasks.map((task, index) => {
+                const Icon = task.icon;
+
+                return (
+                  <div
+                    key={index}
+                    className="flex items-center gap-3 rounded-xl border border-slate-100 p-3 transition hover:border-[#DCC9EB] hover:bg-[#FCFAFE]"
+                  >
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F5EFFA] text-[#70439A]">
+                      <Icon size={18} />
+                    </div>
+
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-xs font-bold text-[#280A47]">
+                        {task.title}
+                      </h3>
+                      <p className="mt-1 text-[11px] text-slate-500">
+                        {task.detail}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                        task.priority === "High"
+                          ? "bg-rose-50 text-rose-600"
+                          : "bg-amber-50 text-amber-700"
+                      }`}
+                    >
+                      {task.priority}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </Card>
+
+          <Card>
+            <SectionTitle
+              title="Upcoming Events"
+              subtitle="Important dates and activities"
+              action="View Calendar"
+              href="/timetable"
+            />
+
+            <div className="space-y-3">
+              {events.map((event, index) => (
+                <div
+                  key={index}
+                  className="flex items-center gap-4 rounded-xl border border-slate-100 p-3 transition hover:border-[#DCC9EB] hover:bg-[#FCFAFE]"
+                >
+                  <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-[#F5EFFA]">
+                    <span className="text-lg font-bold leading-none text-[#280A47]">
+                      {event.day}
+                    </span>
+                    <span className="mt-1 text-[9px] font-bold tracking-wider text-[#9A7AB3]">
+                      {event.month}
+                    </span>
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-xs font-bold text-[#280A47]">
+                      {event.title}
+                    </h3>
+                    <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-500">
+                      <Clock3 size={12} />
+                      {event.time}
+                    </p>
+                    <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-400">
+                      <Building2 size={12} />
+                      {event.location}
+                    </p>
+                  </div>
+
+                  <ChevronRight size={17} className="shrink-0 text-slate-400" />
+                </div>
+              ))}
+            </div>
+          </Card>
+        </section>
+
+        {/* Quick Access */}
+        <section>
+          <SectionTitle
+            title="Quick Access"
+            subtitle="Frequently used modules and shortcuts"
+          />
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {quickLinks.map((item) => {
+              const Icon = item.icon;
+
+              return (
+                <Link
+                  key={item.title}
+                  href={item.href}
+                  className="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_4px_24px_rgba(40,10,71,0.04)] transition duration-300 hover:-translate-y-1 hover:border-[#DCC9EB] hover:shadow-lg"
+                >
+                  <div
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${item.color} transition group-hover:scale-105`}
+                  >
+                    <Icon size={21} />
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-sm font-bold text-[#280A47]">
+                      {item.title}
+                    </h3>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {item.description}
+                    </p>
+                  </div>
+
+                  <ArrowUpRight
+                    size={17}
+                    className="shrink-0 text-slate-300 transition group-hover:text-[#70439A]"
+                  />
+                </Link>
+              );
+            })}
           </div>
+        </section>
 
+        {/* Footer */}
+        <div className="flex flex-col items-center justify-between gap-2 border-t border-slate-200 py-5 text-center sm:flex-row sm:text-left">
+          <p className="text-[11px] text-slate-400">
+            Student Information System · Academic Year 2026–2027
+          </p>
+          <p className="text-[11px] text-slate-400">
+            Designed for efficient academic management
+          </p>
         </div>
-
-      </section>
-
- </>
+      </div>
+    </div>
   );
 }

@@ -19,95 +19,98 @@ import {
   Settings,
   X,
   ChevronRight,
+  ChevronDown,
 } from "lucide-react";
 
-const navigation = [
+const workspaceItems = [
   {
-    title: "WORKSPACE",
-    items: [
-      {
-        label: "Dashboard",
-        icon: LayoutDashboard,
-        href: "/",
-      },
-      {
-        label: "Students",
-        icon: Users,
-        href: "/students",
-      },
-      {
-        label: "Admissions",
-        icon: ClipboardList,
-        href: "/admissions",
-        count: 24,
-      },
-      {
-        label: "Programs & Courses",
-        icon: BookOpen,
-        href: "/programs",
-      },
-      {
-        label: "Course Registration",
-        icon: ClipboardList,
-        href: "/registration",
-      },
-    ],
+    label: "Dashboard",
+    icon: LayoutDashboard,
+    href: "/",
   },
   {
-    title: "ACADEMIC MANAGEMENT",
-    items: [
-      {
-        label: "Timetable",
-        icon: CalendarDays,
-        href: "/timetable",
-      },
-      {
-        label: "Academic Records",
-        icon: FileText,
-        href: "/academic-records",
-      },
-      {
-        label: "Graduation",
-        icon: GraduationCap,
-      },
-      {
-        label: "Practicum",
-        icon: Users,
-      },
-    ],
+    label: "Students",
+    icon: Users,
+    href: "/students",
   },
   {
-    title: "ADMINISTRATION",
-    items: [
-      {
-        label: "Finance",
-        icon: Wallet,
-      },
-      {
-        label: "Staff Management",
-        icon: UserRoundCog,
-      },
-      {
-        label: "Reports & Analytics",
-        icon: BarChart3,
-      },
-      {
-        label: "Settings",
-        icon: Settings,
-      },
-    ],
+    label: "Admissions",
+    icon: ClipboardList,
+    href: "/admissions",
+    count: 24,
   },
 ];
 
-export default function Sidebar({ open = false, onClose = () => {} }) {
+const lmsItems = [
+  {
+    label: "Programs & Courses",
+    icon: BookOpen,
+    href: "/programs",
+  },
+  {
+    label: "Course Registration",
+    icon: ClipboardList,
+    href: "/registration",
+  },
+  {
+    label: "Timetable",
+    icon: CalendarDays,
+    href: "/timetable",
+  },
+  {
+    label: "Academic Records",
+    icon: FileText,
+    href: "/academic-records",
+  },
+  {
+    label: "Graduation",
+    icon: GraduationCap,
+  },
+  {
+    label: "Practicum",
+    icon: Users,
+  },
+];
+
+const administrationItems = [
+  {
+    label: "Finance",
+    icon: Wallet,
+  },
+  {
+    label: "Staff Management",
+    icon: UserRoundCog,
+  },
+  {
+    label: "Reports & Analytics",
+    icon: BarChart3,
+  },
+  {
+    label: "Settings",
+    icon: Settings,
+  },
+];
+
+const LABEL_STYLE = {
+  fontSize: "14px",
+  lineHeight: "20px",
+  fontWeight: 500,
+};
+
+export default function Sidebar({
+  open = false,
+  onClose = () => {},
+}) {
   const pathname = usePathname();
+
   const [mounted, setMounted] = useState(false);
+  const [lmsOpen, setLmsOpen] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  // Active navigation detection
+  // Check active route
   const isActive = (item) => {
     if (!mounted || !item.href) return false;
 
@@ -121,14 +124,33 @@ export default function Sidebar({ open = false, onClose = () => {} }) {
     );
   };
 
-  // Navigation item
+  // Check if an LMS route is active
+  const isLmsActive =
+    mounted &&
+    lmsItems.some((item) => {
+      if (!item.href) return false;
+
+      return (
+        pathname === item.href ||
+        pathname.startsWith(`${item.href}/`)
+      );
+    });
+
+  // Automatically expand LMS on its pages
+  useEffect(() => {
+    if (isLmsActive) {
+      setLmsOpen(true);
+    }
+  }, [isLmsActive]);
+
+  // Reusable navigation item
   const renderNavigationItem = (item) => {
     const Icon = item.icon;
     const active = isActive(item);
 
     const className = `
-      group relative flex h-[42px] w-full items-center gap-3
-      rounded-lg px-3 text-left text-[12px]
+      group relative flex h-[44px] w-full items-center gap-3
+      rounded-lg px-3 text-left
       transition-all duration-200
       ${
         active
@@ -144,7 +166,7 @@ export default function Sidebar({ open = false, onClose = () => {} }) {
         )}
 
         <Icon
-          size={17}
+          size={18}
           strokeWidth={1.8}
           className={`shrink-0 ${
             active
@@ -153,7 +175,10 @@ export default function Sidebar({ open = false, onClose = () => {} }) {
           }`}
         />
 
-        <span className="flex-1 truncate font-medium">
+        <span
+          className="min-w-0 flex-1 truncate"
+          style={LABEL_STYLE}
+        >
           {item.label}
         </span>
 
@@ -165,8 +190,83 @@ export default function Sidebar({ open = false, onClose = () => {} }) {
 
         {active && (
           <ChevronRight
-            size={14}
-            className="text-[#F0B556]"
+            size={15}
+            className="shrink-0 text-[#F0B556]"
+          />
+        )}
+      </>
+    );
+
+    if (item.href) {
+      return (
+        <Link
+          key={item.label}
+          href={item.href}
+          onClick={onClose}
+          className={className}
+          aria-current={active ? "page" : undefined}
+        >
+          {content}
+        </Link>
+      );
+    }
+
+    return (
+      <button
+        key={item.label}
+        type="button"
+        onClick={onClose}
+        className={className}
+        title={`${item.label} - Coming soon`}
+      >
+        {content}
+      </button>
+    );
+  };
+
+  // LMS submenu item
+  const renderLmsItem = (item) => {
+    const Icon = item.icon;
+    const active = isActive(item);
+
+    const className = `
+      group relative flex h-[44px] w-full items-center gap-3
+      rounded-lg px-3 text-left
+      transition-all duration-200
+      ${
+        active
+          ? "bg-white/[0.13] text-white"
+          : "text-[#C8BBD2] hover:bg-white/[0.07] hover:text-white"
+      }
+    `;
+
+    const content = (
+      <>
+        {active && (
+          <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#F0B556]" />
+        )}
+
+        <Icon
+          size={18}
+          strokeWidth={1.8}
+          className={`shrink-0 ${
+            active
+              ? "text-[#F0B556]"
+              : "text-[#B8A4C8] group-hover:text-white"
+          }`}
+        />
+
+        <span
+          className="min-w-0 flex-1 truncate"
+          style={LABEL_STYLE}
+        >
+          {item.label}
+        </span>
+
+        {active && (
+          <ChevronRight
+            size={15}
+            className="shrink-0 text-[#F0B556]"
           />
         )}
       </>
@@ -215,8 +315,7 @@ export default function Sidebar({ open = false, onClose = () => {} }) {
         className={`
           fixed inset-y-0 left-0 z-50
           flex h-dvh w-[250px] flex-col
-          overflow-hidden
-          bg-[#280A47] text-white
+          overflow-hidden bg-[#280A47] text-white
           transition-transform duration-300
           ${open ? "translate-x-0" : "-translate-x-full"}
           lg:translate-x-0
@@ -256,19 +355,101 @@ export default function Sidebar({ open = false, onClose = () => {} }) {
 
         {/* Navigation */}
         <nav className="sidebar-navigation min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-5">
-          {navigation.map((group) => (
-            <div key={group.title} className="mb-6">
-              <p className="mb-2 px-3 text-[9px] font-bold tracking-[1.7px] text-[#B8A4C8]/65">
-                {group.title}
-              </p>
 
-              <div className="space-y-1">
-                {group.items.map((item) =>
-                  renderNavigationItem(item)
-                )}
+          {/* Workspace */}
+          <div className="mb-6">
+            <p className="mb-2 px-3 text-[9px] font-bold tracking-[1.7px] text-[#B8A4C8]/65">
+              WORKSPACE
+            </p>
+
+            <div className="space-y-1">
+              {workspaceItems.map(renderNavigationItem)}
+            </div>
+          </div>
+
+          {/* LMS */}
+          <div className="mb-6">
+            <p className="mb-2 px-3 text-[9px] font-bold tracking-[1.7px] text-[#B8A4C8]/65">
+              LEARNING MANAGEMENT
+            </p>
+
+            {/* LMS Dropdown */}
+            <button
+              type="button"
+              onClick={() =>
+                setLmsOpen((previous) => !previous)
+              }
+              aria-expanded={lmsOpen}
+              className={`
+                group flex h-[44px] w-full items-center gap-3
+                rounded-lg px-3 text-left
+                transition-all duration-200
+                ${
+                  isLmsActive
+                    ? "bg-white/[0.13] text-white"
+                    : "text-[#C8BBD2] hover:bg-white/[0.07] hover:text-white"
+                }
+              `}
+            >
+              <BookOpen
+                size={18}
+                strokeWidth={1.8}
+                className={
+                  isLmsActive
+                    ? "text-[#F0B556]"
+                    : "text-[#B8A4C8] group-hover:text-white"
+                }
+              />
+
+              <span
+                className="min-w-0 flex-1 truncate"
+                style={LABEL_STYLE}
+              >
+                LMS Modules
+              </span>
+
+              {lmsOpen ? (
+                <ChevronDown
+                  size={15}
+                  className="shrink-0 text-[#F0B556]"
+                />
+              ) : (
+                <ChevronRight
+                  size={15}
+                  className="shrink-0 text-[#B8A4C8]"
+                />
+              )}
+            </button>
+
+            {/* LMS Dropdown Content */}
+            <div
+              className={`
+                grid transition-all duration-300 ease-in-out
+                ${
+                  lmsOpen
+                    ? "grid-rows-[1fr] opacity-100"
+                    : "grid-rows-[0fr] opacity-0"
+                }
+              `}
+            >
+              <div className="min-h-0 overflow-hidden">
+                <div className="ml-4 mt-2 space-y-1 border-l border-white/10 pl-2">
+                  {lmsItems.map(renderLmsItem)}
+                </div>
               </div>
             </div>
-          ))}
+          </div>
+
+          {/* Administration */}
+          <div className="mb-6">
+            <p className="mb-2 px-3 text-[9px] font-bold tracking-[1.7px] text-[#B8A4C8]/65">
+              ADMINISTRATION
+            </p>
+
+            <div className="space-y-1">
+              {administrationItems.map(renderNavigationItem)}
+            </div>
+          </div>
         </nav>
 
         {/* Bottom Profile */}
