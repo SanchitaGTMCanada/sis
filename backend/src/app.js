@@ -6,6 +6,8 @@ const cookieParser = require("cookie-parser");
 
 // Import API routes
 const departmentRoutes = require("./routes/departmentRoutes");
+const dashboardRoutes = require("./routes/dashboardRoutes");
+const programRoutes = require("./routes/programRoutes");
 
 const app = express();
 
@@ -27,6 +29,8 @@ app.use(cookieParser());
 
 // API routes
 app.use("/api/departments", departmentRoutes);
+app.use("/api/dashboard", dashboardRoutes);
+app.use("/api/programs", programRoutes);
 
 // API health check
 app.get("/api/health", (req, res) => {

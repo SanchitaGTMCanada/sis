@@ -1,9 +1,40 @@
+
 generator client {
   provider = "prisma-client-js"
 }
+
 datasource db {
   provider = "mysql"
 }
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum AdmissionStatus {
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  WAITLISTED
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+// ==========================================
+// USER & ROLE MANAGEMENT
+// ==========================================
 
 model Role {
   id        Int      @id @default(autoincrement())
@@ -21,31 +52,53 @@ model User {
   roleId       Int
   role         Role     @relation(fields: [roleId], references: [id])
   isActive     Boolean  @default(true)
+
+  // Assigned tasks
+  tasks        Task[]
+
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
+
+// ==========================================
+// ACADEMIC DEPARTMENT
+// ==========================================
 
 model Department {
   id          Int       @id @default(autoincrement())
   name        String    @unique @db.VarChar(150)
   code        String    @unique @db.VarChar(20)
   description String?   @db.Text
+
   programs    Program[]
+
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 }
 
+// ==========================================
+// ACADEMIC PROGRAMS
+// ==========================================
+
 model Program {
-  id           Int        @id @default(autoincrement())
-  name         String     @db.VarChar(150)
-  code         String     @unique @db.VarChar(30)
+  id            Int        @id @default(autoincrement())
+  name          String     @db.VarChar(150)
+  code          String     @unique @db.VarChar(30)
   durationYears Int
-  departmentId Int
-  department   Department @relation(fields: [departmentId], references: [id])
-  students     Student[]
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
+
+  departmentId  Int
+  department    Department @relation(fields: [departmentId], references: [id])
+
+  students      Student[]
+  admissions    Admission[]
+
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
 }
+
+// ==========================================
+// STUDENT MANAGEMENT
+// ==========================================
 
 model Student {
   id            Int      @id @default(autoincrement())
@@ -58,12 +111,19 @@ model Student {
   gender        String?  @db.VarChar(30)
   address       String?  @db.Text
   admissionDate DateTime @default(now())
+
   programId     Int
   program       Program  @relation(fields: [programId], references: [id])
+
   isActive      Boolean  @default(true)
+
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 }
+
+// ==========================================
+// ACADEMIC TERM MANAGEMENT
+// ==========================================
 
 model AcademicTerm {
   id        Int      @id @default(autoincrement())
@@ -71,6 +131,65 @@ model AcademicTerm {
   startDate DateTime
   endDate   DateTime
   isActive  Boolean  @default(false)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// ==========================================
+// ADMISSION MANAGEMENT
+// ==========================================
+
+model Admission {
+  id                Int             @id @default(autoincrement())
+  applicationNumber String          @unique @db.VarChar(40)
+  applicantName     String          @db.VarChar(150)
+  email             String          @db.VarChar(191)
+  phone             String?         @db.VarChar(20)
+
+  status            AdmissionStatus @default(PENDING)
+
+  programId         Int?
+  program           Program?        @relation(fields: [programId], references: [id])
+
+  appliedAt         DateTime        @default(now())
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+}
+
+// ==========================================
+// TASK & ALERT MANAGEMENT
+// ==========================================
+
+model Task {
+  id           Int          @id @default(autoincrement())
+  title        String       @db.VarChar(200)
+  description  String?      @db.Text
+
+  status       TaskStatus   @default(TODO)
+  priority     TaskPriority @default(MEDIUM)
+
+  dueDate      DateTime?
+
+  assignedToId Int?
+  assignedTo   User?        @relation(fields: [assignedToId], references: [id])
+
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+// ==========================================
+// INSTITUTIONAL EVENTS
+// ==========================================
+
+model Event {
+  id          Int      @id @default(autoincrement())
+  title       String   @db.VarChar(200)
+  description String?  @db.Text
+  startDate   DateTime
+  endDate     DateTime?
+  location    String?  @db.VarChar(200)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }

@@ -1,682 +1,547 @@
-
 "use client";
 
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  Plus,
-  ArrowUpRight,
-  ArrowRight,
-  Users,
-  GraduationCap,
-  BookOpen,
-  ClipboardList,
-  Wallet,
-  CalendarDays,
-  Clock3,
-  CheckCircle2,
-  TrendingUp,
-  UserPlus,
-  FileText,
-  Building2,
-  MoreHorizontal,
-  ChevronRight,
-  BookMarked,
-  Activity,
-  Sparkles,
+  Activity, ArrowUpRight, AlertCircle, AlertTriangle, BookOpen, Building2,
+  CalendarDays, CalendarClock, CheckCircle2, Clock3, GraduationCap,
+  LayoutDashboard, MapPin, Plus, RefreshCw, Sparkles, Users, UserCheck,
+  UserRound, ClipboardCheck, Search, ChevronRight, MoreHorizontal, BarChart3, PieChart,
 } from "lucide-react";
+import { getDashboardOverview } from "@/lib/api";
 
-const stats = [
-  {
-    title: "Total Students",
-    value: "1,250",
-    change: "+12.5%",
-    description: "Compared to last year",
-    icon: Users,
-    color: "bg-purple-100 text-purple-700",
-  },
-  {
-    title: "Total Admissions",
-    value: "486",
-    change: "+8.2%",
-    description: "Current academic year",
-    icon: UserPlus,
-    color: "bg-amber-100 text-amber-700",
-  },
-  {
-    title: "Active Programs",
-    value: "18",
-    change: "+2",
-    description: "Across all departments",
-    icon: BookOpen,
-    color: "bg-blue-100 text-blue-700",
-  },
-  {
-    title: "Graduates",
-    value: "245",
-    change: "+15.3%",
-    description: "Previous academic year",
-    icon: GraduationCap,
-    color: "bg-emerald-100 text-emerald-700",
-  },
+const COLORS = ["#6750D8", "#E6A23C", "#159A91", "#E16B63", "#3977C8", "#A05CC5"];
+const ADMISSION_STATES = [
+  { key: "PENDING", label: "Pending", color: "#E6A23C" },
+  { key: "UNDER_REVIEW", label: "Under review", color: "#3977C8" },
+  { key: "APPROVED", label: "Approved", color: "#159A91" },
+  { key: "REJECTED", label: "Rejected", color: "#E16B63" },
+  { key: "WAITLISTED", label: "Waitlisted", color: "#A05CC5" },
+];
+const QUICK_LINKS = [
+  { title: "Add a student", detail: "Create a new student profile", href: "/students", icon: UserRound, tone: "purple" },
+  { title: "Review admissions", detail: "Manage incoming applications", href: "/admissions", icon: ClipboardCheck, tone: "gold" },
+  { title: "Academic programs", detail: "Explore courses and programs", href: "/programs", icon: BookOpen, tone: "blue" },
+  { title: "Departments", detail: "View academic departments", href: "/departments", icon: Building2, tone: "green" },
 ];
 
-const enrollmentData = [
-  { month: "Jan", students: 45 },
-  { month: "Feb", students: 62 },
-  { month: "Mar", students: 55 },
-  { month: "Apr", students: 78 },
-  { month: "May", students: 65 },
-  { month: "Jun", students: 90 },
-  { month: "Jul", students: 72 },
-  { month: "Aug", students: 100 },
-  { month: "Sep", students: 82 },
-  { month: "Oct", students: 115 },
-  { month: "Nov", students: 95 },
-  { month: "Dec", students: 125 },
-];
-
-const departments = [
-  { name: "Computer Science", students: 420, percentage: 84 },
-  { name: "Business Administration", students: 310, percentage: 62 },
-  { name: "Engineering", students: 245, percentage: 49 },
-  { name: "Arts & Humanities", students: 180, percentage: 36 },
-  { name: "Other Departments", students: 95, percentage: 19 },
-];
-
-const admissionStages = [
-  { label: "Applications Received", count: 486, percentage: 100 },
-  { label: "Under Review", count: 124, percentage: 26 },
-  { label: "Approved", count: 268, percentage: 55 },
-  { label: "Pending Documents", count: 64, percentage: 13 },
-  { label: "Rejected", count: 30, percentage: 6 },
-];
-
-const activities = [
-  {
-    title: "New student registered",
-    description: "Olivia Johnson registered for Computer Science",
-    time: "10 minutes ago",
-    icon: UserPlus,
-    color: "bg-purple-100 text-purple-700",
-  },
-  {
-    title: "Admission approved",
-    description: "Admission application #ADM-2026-1048 approved",
-    time: "35 minutes ago",
-    icon: CheckCircle2,
-    color: "bg-emerald-100 text-emerald-700",
-  },
-  {
-    title: "Academic record updated",
-    description: "Semester 4 results have been updated",
-    time: "1 hour ago",
-    icon: BookMarked,
-    color: "bg-blue-100 text-blue-700",
-  },
-  {
-    title: "New program added",
-    description: "Data Science program added to the catalogue",
-    time: "3 hours ago",
-    icon: BookOpen,
-    color: "bg-amber-100 text-amber-700",
-  },
-];
-
-const tasks = [
-  {
-    title: "Review pending admissions",
-    detail: "24 applications waiting for review",
-    priority: "High",
-    icon: ClipboardList,
-  },
-  {
-    title: "Verify student documents",
-    detail: "12 student documents need verification",
-    priority: "Medium",
-    icon: FileText,
-  },
-  {
-    title: "Update semester timetable",
-    detail: "Semester 2 timetable is incomplete",
-    priority: "Medium",
-    icon: CalendarDays,
-  },
-];
-
-const events = [
-  {
-    day: "05",
-    month: "DEC",
-    title: "Faculty Meeting",
-    time: "10:00 AM - 11:30 AM",
-    location: "Conference Room",
-  },
-  {
-    day: "08",
-    month: "DEC",
-    title: "Student Orientation",
-    time: "09:00 AM - 12:00 PM",
-    location: "Main Auditorium",
-  },
-  {
-    day: "12",
-    month: "DEC",
-    title: "Semester Examination",
-    time: "10:00 AM onwards",
-    location: "Examination Hall",
-  },
-];
-
-const quickLinks = [
-  {
-    title: "Add Student",
-    description: "Create a student profile",
-    href: "/students",
-    icon: UserPlus,
-    color: "bg-purple-100 text-purple-700",
-  },
-  {
-    title: "Admissions",
-    description: "Manage applications",
-    href: "/admissions",
-    icon: ClipboardList,
-    color: "bg-amber-100 text-amber-700",
-  },
-  {
-    title: "Programs",
-    description: "Manage courses",
-    href: "/programs",
-    icon: BookOpen,
-    color: "bg-blue-100 text-blue-700",
-  },
-  {
-    title: "Academic Records",
-    description: "Manage student grades",
-    href: "/academic-records",
-    icon: GraduationCap,
-    color: "bg-emerald-100 text-emerald-700",
-  },
-  {
-    title: "Timetable",
-    description: "View class schedules",
-    href: "/timetable",
-    icon: CalendarDays,
-    color: "bg-pink-100 text-pink-700",
-  },
-  {
-    title: "Finance",
-    description: "Manage student fees",
-    href: "/finance",
-    icon: Wallet,
-    color: "bg-orange-100 text-orange-700",
-  },
-];
-
-function SectionTitle({ title, subtitle, action, href = "#" }) {
-  return (
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h2 className="text-base font-bold text-[#280A47]">{title}</h2>
-        {subtitle && (
-          <p className="mt-1 text-xs text-slate-500">{subtitle}</p>
-        )}
-      </div>
-
-      {action && (
-        <Link
-          href={href}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-[#70439A] transition hover:text-[#F0B556]"
-        >
-          {action}
-          <ArrowRight size={14} />
-        </Link>
-      )}
-    </div>
-  );
+function formatDate(value, options = {}) {
+  if (!value) return "Not scheduled";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "Not scheduled" : date.toLocaleDateString("en-IN", { day: "2-digit", month: "short", ...options });
+}
+function formatDateTime(value) {
+  if (!value) return "Date unavailable";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "Date unavailable" : date.toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+}
+function titleCase(value = "") {
+  return String(value).toLowerCase().replaceAll("_", " ").replace(/\b\w/g, (char) => char.toUpperCase());
+}
+function isOverdue(value) {
+  if (!value) return false;
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return false;
+  date.setHours(0, 0, 0, 0);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  return date < today;
 }
 
-function Card({ children, className = "" }) {
-  return (
-    <div
-      className={`rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_4px_24px_rgba(40,10,71,0.04)] ${className}`}
-    >
-      {children}
-    </div>
-  );
+function Eyebrow({ children }) {
+  return <p className="mb-2 text-[12px] font-extrabold uppercase tracking-[.22em] text-[#7564C8]">{children}</p>;
 }
-
-function StatCard({ item }) {
+function Panel({ children, className = "" }) {
+  return <section className={`group/panel relative overflow-hidden rounded-[28px] border border-[#E7E5F2] bg-gradient-to-br from-white via-white to-[#FAF9FF] shadow-[0_16px_42px_rgba(35,31,83,.055)] transition duration-300 hover:border-[#D9D2F2] hover:shadow-[0_22px_50px_rgba(35,31,83,.085)] before:absolute before:inset-x-8 before:top-0 before:h-[3px] before:rounded-b-full before:bg-gradient-to-r before:from-[#6750D8] before:via-[#159A91] before:to-[#E6A23C] before:opacity-0 before:transition group-hover/panel:before:opacity-100 ${className}`}>{children}</section>;
+}
+function PanelTitle({ eyebrow, title, subtitle, href, action = "View all" }) {
+  return <div className="mb-6 flex flex-wrap items-end justify-between gap-3"><div><Eyebrow>{eyebrow}</Eyebrow><h2 className="text-[24px] font-extrabold tracking-[-.045em] text-[#25234A]">{title}</h2>{subtitle && <p className="mt-1.5 text-[14px] leading-6 text-[#77758E]">{subtitle}</p>}</div>{href && <Link href={href} className="inline-flex items-center gap-1 text-[13px] font-bold text-[#76568F] transition hover:text-[#29235C]">{action}<ArrowUpRight size={13}/></Link>}</div>;
+}
+function EmptyState({ icon: Icon = Activity, children }) {
+  return <div className="flex min-h-[140px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#E8E1E9] bg-[#FCFAFC] px-5 text-center"><span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#F1EBF5] text-[#76568F]"><Icon size={18}/></span><p className="text-[14px] text-[#77758E]">{children}</p></div>;
+}
+function MetricCard({ item, loading }) {
   const Icon = item.icon;
+  return <article className="group relative isolate overflow-hidden rounded-[26px] border border-[#E7E5F2] bg-gradient-to-br from-white via-white to-[#F7F5FF] p-6 shadow-[0_14px_34px_rgba(41,35,92,.055)] transition duration-300 hover:-translate-y-1 hover:border-[#D9CDE0] hover:shadow-[0_18px_36px_rgba(40,10,71,.09)]"><div className="absolute -right-9 -top-10 h-28 w-28 rounded-full opacity-70 transition duration-500 group-hover:scale-125" style={{ background: item.glow }}/><div className="relative flex items-start justify-between"><div><p className="text-[13px] font-extrabold uppercase tracking-[.15em] text-[#77758E]">{item.label}</p>{loading ? <div className="mt-4 h-9 w-20 animate-pulse rounded-lg bg-[#F0ECF1]"/> : <p className="mt-3 text-[42px] font-extrabold leading-none tracking-[-.07em] text-[#29264B]">{Number(item.value || 0).toLocaleString("en-IN")}</p>}</div><span className="flex h-14 w-14 items-center justify-center rounded-[19px] shadow-[0_8px_18px_rgba(35,31,83,.08)]" style={{ background: item.soft, color: item.color }}><Icon size={24} strokeWidth={2.2}/></span></div><div className="relative mt-5 flex items-center justify-between border-t border-[#F1EDE9] pt-3"><span className="text-[13px] text-[#77758E]">{item.caption}</span><span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#F7F3F8] text-[#806493]"><ArrowUpRight size={12}/></span></div><span className="absolute bottom-0 left-0 h-[3px] w-0 transition-all duration-500 group-hover:w-full" style={{ background: item.color }}/></article>;
+}
+function AnalyticsCharts({ departments, admissions }) {
+  const departmentTotal = departments.reduce(
+    (sum, item) => sum + Number(item.studentCount || 0),
+    0
+  );
+  const admissionTotal = ADMISSION_STATES.reduce(
+    (sum, item) => sum + Number(admissions?.[item.key] || 0),
+    0
+  );
+  const maxDepartment = Math.max(
+    1,
+    ...departments.map((item) => Number(item.studentCount || 0))
+  );
+
+  let running = 0;
+  const segments = ADMISSION_STATES.map((item) => {
+    const count = Number(admissions?.[item.key] || 0);
+    const start = running;
+    running += admissionTotal ? (count / admissionTotal) * 100 : 0;
+    return {
+      ...item,
+      count,
+      percentage: admissionTotal ? (count / admissionTotal) * 100 : 0,
+      start,
+      end: running,
+    };
+  });
+
+  const gradient = admissionTotal
+    ? `conic-gradient(${segments
+        .map((item) => `${item.color} ${item.start}% ${item.end}%`)
+        .join(", ")})`
+    : "conic-gradient(#EAE7F1 0% 100%)";
 
   return (
-    <div className="group rounded-2xl border border-slate-100 bg-white p-5 shadow-[0_4px_24px_rgba(40,10,71,0.04)] transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-      <div className="flex items-start justify-between">
-        <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${item.color}`}>
-          <Icon size={21} />
+    <section className="grid grid-cols-1 gap-5 2xl:grid-cols-[1.15fr_.85fr]">
+      {/* Student distribution chart */}
+      <Panel className="p-6 sm:p-8">
+        <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="mb-3 flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-[#6750D8]" />
+              <Eyebrow>Academic analytics</Eyebrow>
+            </div>
+            <h2 className="text-[26px] font-extrabold tracking-[-.045em] text-[#25234A] sm:text-[29px]">
+              Student distribution
+            </h2>
+            <p className="mt-2 text-[15px] leading-6 text-[#77758E]">
+              Enrolment volume across academic departments
+            </p>
+          </div>
+          <span className="flex h-14 w-14 items-center justify-center rounded-[20px] bg-gradient-to-br from-[#EFECFF] to-[#DCD5FF] text-[#6750D8] shadow-[0_8px_20px_rgba(103,80,216,.14)]">
+            <BarChart3 size={25} strokeWidth={2.2} />
+          </span>
         </div>
 
-        <button
-          type="button"
-          aria-label={`More options for ${item.title}`}
-          className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100"
-        >
-          <MoreHorizontal size={19} />
-        </button>
-      </div>
+        {departments.length ? (
+          <>
+            <div className="relative rounded-[22px] border border-[#ECEAF5] bg-gradient-to-b from-[#FBFAFF] to-white px-4 pb-4 pt-5 sm:px-6">
+              <div className="pointer-events-none absolute inset-x-6 bottom-[68px] top-8 flex flex-col justify-between">
+                {[0, 1, 2, 3].map((line) => (
+                  <div key={line} className="border-t border-dashed border-[#E9E6F2]" />
+                ))}
+              </div>
+              <div className="relative grid min-h-[245px] grid-cols-2 items-end gap-4 sm:grid-cols-3 sm:gap-7">
+                {departments.map((item, index) => {
+                  const count = Number(item.studentCount || 0);
+                  const height = count === 0 ? 3 : Math.max(9, (count / maxDepartment) * 100);
+                  const color = COLORS[index % COLORS.length];
+                  return (
+                    <div
+                      key={item.id || item.name}
+                      className="group flex h-full min-w-0 flex-col items-center justify-end"
+                      title={`${item.name}: ${count} students`}
+                    >
+                      <span className="mb-3 rounded-full border border-[#E9E5F2] bg-white px-3 py-1 text-[15px] font-extrabold tabular-nums text-[#393454] shadow-sm transition group-hover:-translate-y-1">
+                        {count.toLocaleString("en-IN")}
+                      </span>
+                      <div className="relative flex h-[165px] w-full max-w-[92px] items-end overflow-hidden rounded-t-[18px] rounded-b-[8px] bg-[#F0EEF7] shadow-inner">
+                        <div
+                          className="relative w-full rounded-t-[17px] transition-all duration-700 ease-out group-hover:brightness-110"
+                          style={{
+                            height: `${height}%`,
+                            background: `linear-gradient(180deg, ${color} 0%, ${color}CC 100%)`,
+                            boxShadow: `0 -5px 20px ${color}22`,
+                          }}
+                        >
+                          <span className="absolute inset-x-2 top-2 h-1 rounded-full bg-white/30" />
+                        </div>
+                      </div>
+                      <p className="mt-4 min-h-[42px] max-w-[170px] text-center text-[13px] font-bold leading-5 text-[#5D5870] sm:text-[14px]">
+                        {item.name}
+                      </p>
+                      <span className="mt-1 text-[11px] font-semibold text-[#9A95A8]">
+                        {departmentTotal
+                          ? `${Math.round((count / departmentTotal) * 100)}% of students`
+                          : "No enrolments"}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-[#E8E4F7] bg-gradient-to-r from-[#F4F1FF] via-[#F8F7FC] to-[#EFF8F7] px-5 py-4">
+              <div className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#6750D8] shadow-sm">
+                  <Users size={19} />
+                </span>
+                <div>
+                  <p className="text-[13px] font-semibold text-[#77758E]">Total students across departments</p>
+                  <p className="mt-0.5 text-[11px] text-[#A09AAF]">Current registered student distribution</p>
+                </div>
+              </div>
+              <span className="text-[27px] font-extrabold tracking-[-.05em] text-[#29264B]">
+                {departmentTotal.toLocaleString("en-IN")}
+              </span>
+            </div>
+          </>
+        ) : (
+          <EmptyState icon={BarChart3}>Department data will appear here when available.</EmptyState>
+        )}
+      </Panel>
 
-      <div className="mt-5">
-        <p className="text-sm font-medium text-slate-500">{item.title}</p>
-        <h3 className="mt-1 text-2xl font-bold tracking-tight text-[#280A47]">
-          {item.value}
-        </h3>
-      </div>
+      {/* Admissions doughnut chart */}
+      <Panel className="p-6 sm:p-8">
+        <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <div className="mb-3 flex items-center gap-2">
+              <span className="h-2 w-2 rounded-full bg-[#E6A23C]" />
+              <Eyebrow>Admissions analytics</Eyebrow>
+            </div>
+            <h2 className="text-[26px] font-extrabold tracking-[-.045em] text-[#25234A] sm:text-[29px]">
+              Admissions breakdown
+            </h2>
+            <p className="mt-2 text-[15px] leading-6 text-[#77758E]">
+              Applications grouped by their current status
+            </p>
+          </div>
+          <span className="flex h-14 w-14 items-center justify-center rounded-[20px] bg-gradient-to-br from-[#FFF4DF] to-[#FFE5AC] text-[#A77A37] shadow-[0_8px_20px_rgba(230,162,60,.16)]">
+            <PieChart size={25} strokeWidth={2.2} />
+          </span>
+        </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-1 text-[11px] font-bold text-emerald-700">
-          <TrendingUp size={12} />
-          {item.change}
-        </span>
-        <span className="text-[11px] text-slate-400">{item.description}</span>
-      </div>
-    </div>
+        <div className="grid items-center gap-7 lg:grid-cols-[minmax(190px,.9fr)_1.1fr]">
+          <div className="flex flex-col items-center justify-center rounded-[24px] border border-[#F0ECF5] bg-gradient-to-br from-[#FCFBFF] to-[#F7F5FC] px-4 py-7">
+            <div
+              className="relative flex h-[218px] w-[218px] items-center justify-center rounded-full p-[17px] shadow-[0_14px_35px_rgba(48,39,88,.12)]"
+              style={{ background: gradient }}
+              role="img"
+              aria-label={`${admissionTotal} total applications across admission statuses`}
+            >
+              <div className="flex h-full w-full flex-col items-center justify-center rounded-full border border-[#EEEAF5] bg-white shadow-inner">
+                <span className="text-[48px] font-extrabold leading-none tracking-[-.07em] text-[#29264B]">
+                  {admissionTotal.toLocaleString("en-IN")}
+                </span>
+                <span className="mt-2 text-[11px] font-extrabold uppercase tracking-[.19em] text-[#8B859D]">
+                  Applications
+                </span>
+                <span className="mt-3 rounded-full bg-[#F1EEFF] px-3 py-1 text-[10px] font-bold text-[#6750D8]">
+                  All statuses
+                </span>
+              </div>
+            </div>
+            <p className="mt-5 text-center text-[12px] font-medium text-[#8D879B]">
+              Live application status overview
+            </p>
+          </div>
+
+          <div className="space-y-3">
+            {segments.map((item) => (
+              <div
+                key={item.key}
+                className="rounded-[17px] border border-[#EEEAF4] bg-white p-3.5 transition hover:border-[#DCD5EE] hover:bg-[#FCFBFF]"
+              >
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <span className="flex min-w-0 items-center gap-2.5 text-[13px] font-bold text-[#57526B] sm:text-[14px]">
+                    <span
+                      className="h-3 w-3 shrink-0 rounded-[4px] shadow-sm"
+                      style={{ background: item.color }}
+                    />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  <span className="text-[16px] font-extrabold tabular-nums text-[#302D50]">
+                    {item.count.toLocaleString("en-IN")}
+                  </span>
+                </div>
+                <div className="h-2 overflow-hidden rounded-full bg-[#F0EEF5]">
+                  <div
+                    className="h-full rounded-full transition-all duration-700"
+                    style={{ width: `${item.percentage}%`, background: item.color }}
+                  />
+                </div>
+                <p className="mt-1.5 text-right text-[10px] font-semibold tabular-nums text-[#9690A3]">
+                  {item.percentage.toFixed(1)}%
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-6 flex items-start gap-3 rounded-[18px] border border-[#E9E6F5] bg-[#F8F7FC] px-4 py-3.5">
+          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-[#6750D8] shadow-sm">
+            <Activity size={16} />
+          </span>
+          <p className="text-[12px] leading-5 text-[#817B91]">
+            This breakdown reflects admission records currently returned by your SIS database.
+          </p>
+        </div>
+      </Panel>
+    </section>
   );
+}
+
+function StudentsPanel({ students }) {
+  const activeCount = students.filter((student) => student.isActive !== false).length;
+  const inactiveCount = students.length - activeCount;
+  const avatarTones = [
+    "from-[#EAE6FF] to-[#DCD5FF] text-[#5D48C5]",
+    "from-[#E1F5F1] to-[#CDEDE6] text-[#13877E]",
+    "from-[#FFF1D9] to-[#FFE4B4] text-[#A66B16]",
+    "from-[#FDE9E8] to-[#F9D6D3] text-[#C75E58]",
+    "from-[#E5F0FF] to-[#D5E5FF] text-[#3977C8]",
+  ];
+
+  return (
+    <Panel className="overflow-hidden">
+      <div className="relative overflow-hidden border-b border-[#ECEAF5] bg-gradient-to-r from-[#F5F2FF] via-white to-[#EFF9F7] px-6 py-7 sm:px-8">
+        <div className="pointer-events-none absolute -right-10 -top-16 h-44 w-44 rounded-full bg-[#DCD5FF]/35 blur-2xl" />
+        <div className="relative flex flex-col justify-between gap-5 xl:flex-row xl:items-end">
+          <div>
+            <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#E3DDF8] bg-white/80 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[.17em] text-[#7564C8] shadow-sm">
+              <Users size={13} /> Student records
+            </div>
+            <h2 className="text-[26px] font-extrabold tracking-[-.05em] text-[#25234A] sm:text-[30px]">
+              Recently enrolled
+            </h2>
+            <p className="mt-2 text-[14px] leading-6 text-[#77758E]">
+              The newest profiles added to your institution
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="rounded-2xl border border-white bg-white/90 px-4 py-3 shadow-sm">
+              <p className="text-[10px] font-extrabold uppercase tracking-[.14em] text-[#9993A8]">Showing</p>
+              <p className="mt-0.5 text-[22px] font-extrabold leading-none text-[#29264B]">{students.length}</p>
+            </div>
+            <div className="rounded-2xl border border-[#D8EEE8] bg-[#F1FAF7] px-4 py-3">
+              <p className="text-[10px] font-extrabold uppercase tracking-[.14em] text-[#5B9A8D]">Active</p>
+              <p className="mt-0.5 text-[22px] font-extrabold leading-none text-[#16877C]">{activeCount}</p>
+            </div>
+            <div className="rounded-2xl border border-[#EAE7F0] bg-white/90 px-4 py-3 shadow-sm">
+              <p className="text-[10px] font-extrabold uppercase tracking-[.14em] text-[#9993A8]">Inactive</p>
+              <p className="mt-0.5 text-[22px] font-extrabold leading-none text-[#77758E]">{inactiveCount}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {students.length === 0 ? (
+        <div className="p-6">
+          <EmptyState icon={Users}>No student profiles match your search.</EmptyState>
+        </div>
+      ) : (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[760px] text-left">
+            <thead>
+              <tr className="border-b border-[#EAE8F2] bg-[#F8F7FC] text-[11px] font-extrabold uppercase tracking-[.17em] text-[#918BA0]">
+                <th className="px-7 py-4">Student profile</th>
+                <th className="px-5 py-4">Academic program</th>
+                <th className="px-5 py-4">Date added</th>
+                <th className="px-7 py-4">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {students.map((student, index) => {
+                const active = student.isActive !== false;
+                const name = `${student.firstName || ""} ${student.lastName || ""}`.trim();
+                const initials = `${student.firstName?.[0] || "S"}${student.lastName?.[0] || ""}`;
+                return (
+                  <tr
+                    key={student.id}
+                    className="group border-b border-[#F0EEF5] transition duration-200 last:border-0 hover:bg-gradient-to-r hover:from-[#F8F6FF] hover:via-white hover:to-[#F2FAF8]"
+                  >
+                    <td className="px-7 py-5">
+                      <div className="flex items-center gap-4">
+                        <span className={`relative flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-[17px] bg-gradient-to-br text-[14px] font-extrabold shadow-[0_5px_13px_rgba(45,38,88,.09)] ring-1 ring-white transition duration-200 group-hover:-translate-y-0.5 group-hover:shadow-md ${avatarTones[index % avatarTones.length]}`}>
+                          {initials}
+                          <span className="absolute -bottom-1 -right-1 h-3.5 w-3.5 rounded-full border-[2.5px] border-white bg-[#159A91]" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="max-w-[230px] truncate text-[15px] font-extrabold tracking-[-.02em] text-[#302D50]">{name || "Unnamed student"}</p>
+                          <p className="mt-1 text-[12px] font-medium tracking-[.025em] text-[#9690A3]">{student.studentNumber || "Student profile"}</p>
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-5 py-5">
+                      <span className="inline-flex max-w-[270px] items-center gap-2 rounded-xl border border-[#ECEAF5] bg-[#FAF9FD] px-3 py-2 text-[13px] font-semibold leading-5 text-[#68627B]">
+                        <BookOpen size={13} className="shrink-0 text-[#8170D2]" />
+                        <span className="truncate">{student.program?.name || "Program not assigned"}</span>
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap px-5 py-5">
+                      <span className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#77758E]">
+                        <CalendarDays size={14} className="text-[#A29BB2]" />
+                        {formatDate(student.createdAt || student.admissionDate)}
+                      </span>
+                    </td>
+                    <td className="px-7 py-5">
+                      <span className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-[12px] font-extrabold ${active ? "border-[#CDEDE5] bg-[#EAF8F4] text-[#16877C]" : "border-[#E8E5ED] bg-[#F4F2F6] text-[#817B8B]"}`}>
+                        <span className={`h-2 w-2 rounded-full ${active ? "bg-[#159A91] shadow-[0_0_0_3px_rgba(21,154,145,.12)]" : "bg-[#A49EAC]"}`} />
+                        {active ? "Active" : "Inactive"}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <div className="flex flex-col justify-between gap-2 border-t border-[#ECEAF5] bg-gradient-to-r from-[#FAF9FF] to-[#F4FAF8] px-6 py-4 text-[12px] sm:flex-row sm:items-center sm:px-8">
+        <span className="font-medium text-[#89839A]">Showing the latest student profiles from your SIS database</span>
+        <Link href="/students" className="inline-flex items-center gap-1.5 font-extrabold text-[#6750D8] transition hover:text-[#29235C]">
+          Open student directory <ArrowUpRight size={14} />
+        </Link>
+      </div>
+    </Panel>
+  );
+}
+function TasksPanel({ tasks }) {
+  const overdueCount = tasks.filter((task) => isOverdue(task.dueDate)).length;
+  const urgentCount = tasks.filter((task) => ["URGENT", "HIGH"].includes(task.priority)).length;
+  const taskStyles = {
+    URGENT: { label: "Urgent", color: "text-[#C84D55]", badge: "border-[#F6D4D5] bg-[#FFF0F0]", icon: "bg-[#FFE5E5] text-[#D65C54]", rail: "bg-[#E16B63]", Icon: AlertTriangle },
+    HIGH: { label: "High", color: "text-[#A86A13]", badge: "border-[#F3DFB9] bg-[#FFF7E8]", icon: "bg-[#FFF0D3] text-[#B77B20]", rail: "bg-[#E6A23C]", Icon: AlertCircle },
+    MEDIUM: { label: "Medium", color: "text-[#3977C8]", badge: "border-[#D6E5FA] bg-[#EFF6FF]", icon: "bg-[#E5F0FF] text-[#3977C8]", rail: "bg-[#5791D6]", Icon: ClipboardCheck },
+    LOW: { label: "Low", color: "text-[#16877C]", badge: "border-[#D1ECE5] bg-[#EFFAF6]", icon: "bg-[#E1F4EE] text-[#159A91]", rail: "bg-[#159A91]", Icon: CheckCircle2 },
+  };
+
+  return (
+    <Panel className="p-6 sm:p-8">
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <div className="mb-2 flex items-center gap-2">
+            <span className="h-2 w-2 rounded-full bg-[#E16B63]" />
+            <Eyebrow>Daily operations</Eyebrow>
+          </div>
+          <h2 className="text-[26px] font-extrabold tracking-[-.045em] text-[#25234A] sm:text-[29px]">Priority tasks</h2>
+          <p className="mt-2 text-[15px] leading-6 text-[#77758E]">Stay on top of important work and approaching deadlines</p>
+        </div>
+        <Link href="/tasks" className="inline-flex items-center gap-2 rounded-xl border border-[#E7E1F1] bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#6750D8] shadow-sm transition hover:-translate-y-0.5 hover:border-[#CFC4EE] hover:bg-[#F9F7FF]">
+          Task manager <ArrowUpRight size={15} />
+        </Link>
+      </div>
+
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="flex items-center gap-3 rounded-[18px] border border-[#EAE6F4] bg-gradient-to-br from-[#F8F6FF] to-white p-4">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ECE7FF] text-[#6750D8]"><ClipboardCheck size={19}/></span>
+          <div><p className="text-[23px] font-extrabold leading-none text-[#29264B]">{tasks.length}</p><p className="mt-1 text-[11px] font-bold uppercase tracking-[.12em] text-[#89839A]">Open tasks</p></div>
+        </div>
+        <div className="flex items-center gap-3 rounded-[18px] border border-[#F2DDDD] bg-gradient-to-br from-[#FFF5F4] to-white p-4">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFE7E5] text-[#D65C54]"><AlertTriangle size={19}/></span>
+          <div><p className="text-[23px] font-extrabold leading-none text-[#29264B]">{overdueCount}</p><p className="mt-1 text-[11px] font-bold uppercase tracking-[.12em] text-[#89839A]">Overdue</p></div>
+        </div>
+        <div className="col-span-2 flex items-center gap-3 rounded-[18px] border border-[#F1E5CA] bg-gradient-to-br from-[#FFFAEF] to-white p-4 sm:col-span-1">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#FFF0D3] text-[#B77B20]"><FlagIcon /></span>
+          <div><p className="text-[23px] font-extrabold leading-none text-[#29264B]">{urgentCount}</p><p className="mt-1 text-[11px] font-bold uppercase tracking-[.12em] text-[#89839A]">High priority</p></div>
+        </div>
+      </div>
+
+      {tasks.length === 0 ? (
+        <div className="rounded-[22px] border border-dashed border-[#DCD6EB] bg-gradient-to-br from-[#FAF9FF] to-[#F4FAF8] p-8">
+          <EmptyState icon={CheckCircle2}>You're all caught up. No pending tasks.</EmptyState>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {tasks.map((task, index) => {
+            const overdue = isOverdue(task.dueDate);
+            const priority = String(task.priority || "MEDIUM").toUpperCase();
+            const style = taskStyles[priority] || taskStyles.MEDIUM;
+            const PriorityIcon = overdue ? AlertTriangle : style.Icon;
+            return (
+              <article key={task.id} className={`group/task relative overflow-hidden rounded-[21px] border bg-white transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_13px_28px_rgba(41,35,92,.075)] ${overdue ? "border-[#F0D5D5] hover:border-[#E9BFC0]" : "border-[#EAE7F1] hover:border-[#D6CEED]"}`}>
+                <span className={`absolute inset-y-0 left-0 w-[5px] ${overdue ? "bg-[#D65C54]" : style.rail}`} />
+                <div className="flex flex-col gap-4 p-4 pl-5 sm:flex-row sm:items-center sm:p-5 sm:pl-6">
+                  <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] shadow-sm transition duration-300 group-hover/task:scale-105 ${overdue ? "bg-[#FFE7E5] text-[#D65C54]" : style.icon}`}>
+                    <PriorityIcon size={21} strokeWidth={2.1}/>
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span className="text-[11px] font-extrabold tabular-nums text-[#AAA4B6]">{String(index + 1).padStart(2, "0")}</span>
+                      <h3 className="text-[15px] font-extrabold leading-6 tracking-[-.02em] text-[#302D50] sm:text-[16px]">{task.title || "Untitled task"}</h3>
+                      {overdue && <span className="rounded-full border border-[#F2D1D1] bg-[#FFF0F0] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[.1em] text-[#C84D55]">Overdue</span>}
+                    </div>
+                    {task.description && <p className="mt-1 line-clamp-2 text-[13px] leading-5 text-[#858097]">{task.description}</p>}
+                    <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px] font-semibold text-[#858097]">
+                      <span className={`inline-flex items-center gap-1.5 ${overdue ? "font-extrabold text-[#C84D55]" : ""}`}><CalendarClock size={14}/>{task.dueDate ? `${overdue ? "Past due" : "Due"} ${formatDate(task.dueDate)}` : "No due date"}</span>
+                      <span className="inline-flex items-center gap-1.5"><Activity size={14}/>{titleCase(task.status || "Pending")}</span>
+                      {task.assignedTo?.name && <span className="inline-flex items-center gap-1.5"><UserRound size={14}/>{task.assignedTo.name}</span>}
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center justify-between gap-3 sm:flex-col sm:items-end sm:justify-center">
+                    <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[.12em] ${style.badge} ${style.color}`}><span className={`h-1.5 w-1.5 rounded-full ${style.rail}`} />{style.label} priority</span>
+                    <span className="text-[11px] font-semibold text-[#AAA4B6]">Task {String(index + 1).padStart(2, "0")}</span>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-[17px] border border-[#E9E5F2] bg-gradient-to-r from-[#F7F4FF] via-[#FBFAFD] to-[#F0F9F6] px-4 py-3.5">
+        <span className="text-[12px] font-semibold text-[#77758E]">Review tasks regularly to keep campus operations moving.</span>
+        <Link href="/tasks" className="inline-flex items-center gap-1.5 text-[12px] font-extrabold text-[#6750D8] hover:text-[#29235C]">View all tasks <ChevronRight size={14}/></Link>
+      </div>
+    </Panel>
+  );
+}
+function FlagIcon() {
+  return <Activity size={19} />;
+}
+function EventsPanel({ events }) {
+  return <Panel className="p-6 sm:p-7"><PanelTitle eyebrow="Campus calendar" title="Upcoming events" subtitle="Dates to keep on your institution's radar" href="/events" action="Open calendar"/>{events.length === 0 ? <EmptyState icon={CalendarDays}>No upcoming events have been scheduled.</EmptyState> : <div className="divide-y divide-[#F0EBF0]">{events.map((event) => { const date = event.startDate ? new Date(event.startDate) : null; const valid = date && !Number.isNaN(date.getTime()); return <article key={event.id} className="flex gap-4 py-5 first:pt-1 last:pb-1 transition"><div className="flex w-[72px] shrink-0 flex-col items-center justify-center rounded-[20px] bg-gradient-to-br from-[#EFECFF] via-[#E9E5FF] to-[#DCD5FF] py-3 text-[#5D48C5] shadow-sm"><span className="text-[22px] font-extrabold leading-none">{valid ? date.getDate() : "—"}</span><span className="mt-1 text-[14px] font-extrabold uppercase tracking-wider">{valid ? date.toLocaleDateString("en-IN", { month: "short" }) : "Date"}</span></div><div className="min-w-0 flex-1"><p className="text-[17px] font-extrabold tracking-[-.02em] text-[#302D50]">{event.title}</p>{event.description && <p className="mt-1 line-clamp-1 text-[13px] text-[#958C99]">{event.description}</p>}<div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[14px] text-[#85829A]"><span className="inline-flex items-center gap-1"><CalendarClock size={10}/>{formatDateTime(event.startDate)}</span>{event.location && <span className="inline-flex items-center gap-1"><MapPin size={10}/>{event.location}</span>}</div></div></article>; })}</div>}</Panel>;
 }
 
 export default function Dashboard() {
-  const maxEnrollment = Math.max(
-    ...enrollmentData.map((item) => item.students)
-  );
+  const [dashboardData, setDashboardData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [lastUpdated, setLastUpdated] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
 
-  return (
-    <div className="min-h-screen w-full bg-[#F8F6FB] px-2 py-5 sm:px-3 lg:px-4">
-      <div className="w-full space-y-6">
+  const loadDashboard = useCallback(async () => {
+    try {
+      setLoading(true);
+      setError("");
+      const response = await getDashboardOverview();
+      if (!response?.success) throw new Error("The dashboard API returned an unsuccessful response.");
+      setDashboardData(response.data || {});
+      setLastUpdated(new Date());
+    } catch (err) {
+      setError(err.message || "Unable to load dashboard information.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+  useEffect(() => { loadDashboard(); }, [loadDashboard]);
 
-        {/* Welcome Banner */}
-        <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#280A47] via-[#42166B] to-[#60328A] p-6 text-white shadow-xl sm:p-8">
-          <div className="pointer-events-none absolute -right-16 -top-28 h-80 w-80 rounded-full border-[45px] border-white/5" />
-          <div className="pointer-events-none absolute -bottom-32 right-1/4 h-64 w-64 rounded-full bg-[#F0B556]/10 blur-3xl" />
+  const stats = dashboardData?.statistics || {};
+  const metrics = useMemo(() => [
+    { label: "Total students", value: stats.totalStudents, caption: "Registered profiles", icon: Users, color: "#76549A", soft: "#F1EBF6", glow: "#F0E9F5" },
+    { label: "Active students", value: stats.activeStudents, caption: "Currently enrolled", icon: UserCheck, color: "#659276", soft: "#EEF5EF", glow: "#E9F2EB" },
+    { label: "Inactive students", value: stats.inactiveStudents, caption: "Inactive profiles", icon: UserRound, color: "#B27A49", soft: "#F8F0E8", glow: "#F6EDE3" },
+    { label: "Academic programs", value: stats.totalPrograms, caption: "Programs offered", icon: BookOpen, color: "#568CA2", soft: "#EDF4F7", glow: "#EAF2F5" },
+    { label: "Departments", value: stats.totalDepartments, caption: "Academic departments", icon: Building2, color: "#B16E7A", soft: "#F8EEF0", glow: "#F6EAED" },
+  ], [stats]);
+  const term = dashboardData?.activeAcademicTerm;
+  const departments = dashboardData?.departmentDistribution || [];
+  const students = dashboardData?.recentStudents || [];
+  const admissions = dashboardData?.admissions || {};
+  const tasks = dashboardData?.pendingTasks || [];
+  const events = dashboardData?.upcomingEvents || [];
+  const today = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const filteredStudents = students.filter((student) => `${student.firstName || ""} ${student.lastName || ""} ${student.studentNumber || ""}`.toLowerCase().includes(searchTerm.toLowerCase()));
 
-          <div className="relative z-10 flex flex-col justify-between gap-7 lg:flex-row lg:items-center">
-            <div className="max-w-2xl">
-              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-medium text-[#F8D99E]">
-                <Sparkles size={14} />
-                Student Information System
-              </div>
+  return <main className="min-h-screen bg-[radial-gradient(ellipse_at_top_left,_#F0EDFF_0%,_#F6F7FC_42%,_#F1F6F8_100%)] px-4 py-6 text-[#242342] sm:px-6 sm:py-7 xl:px-8"><div className="mx-auto w-full max-w-[1600px] space-y-8">
+    <header className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center"><div><div className="mb-2 flex items-center gap-2 text-[13px] font-extrabold uppercase tracking-[.2em] text-[#7661C8]"><LayoutDashboard size={12}/> Administration <span className="text-[#C9BFCB]">/</span> Overview</div><h1 className="text-[34px] font-extrabold tracking-[-.065em] text-[#242342] sm:text-[42px]">Good day, Admin<span className="text-[#B9874C]">.</span></h1><p className="mt-1.5 text-[13px] text-[#77758E]">Your institution at a glance. Here's what needs your attention today.</p></div><div className="flex flex-wrap items-center gap-2.5"><div className="hidden items-center gap-2 rounded-xl border border-[#E7E5F1] bg-white px-3.5 py-3 text-[13px] font-semibold text-[#786F7D] sm:flex"><CalendarDays size={13} className="text-[#C18A2C]"/>{today}</div><button onClick={loadDashboard} disabled={loading} className="inline-flex items-center gap-2 rounded-xl border border-[#E4DCE8] bg-white px-4 py-3 text-[13px] font-bold text-[#65467E] shadow-sm transition hover:bg-[#F8F4FA] disabled:opacity-60"><RefreshCw size={13} className={loading ? "animate-spin" : ""}/>Refresh</button><Link href="/students" className="inline-flex items-center gap-2 rounded-xl bg-[#29235C] px-4 py-3 text-[13px] font-bold !text-white shadow-[0_7px_16px_rgba(40,10,71,.18)] transition hover:bg-[#403781] hover:!text-white"><Plus size={14}/>Add student</Link></div></header>
 
-              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
-                Welcome to your Dashboard
-              </h1>
+    {error && <div className="flex items-center justify-between gap-3 rounded-xl border border-[#E9CBCD] bg-[#FFF5F5] px-4 py-3 text-[14px] text-[#A84952]"><span className="flex items-center gap-2"><AlertCircle size={14}/>{error}</span><button onClick={loadDashboard} className="font-bold underline">Try again</button></div>}
 
-              <p className="mt-3 max-w-xl text-sm leading-6 text-purple-100 sm:text-base">
-                Manage students, admissions, academic activities and
-                institutional performance from one central workspace.
-              </p>
+    <section className="relative isolate overflow-hidden rounded-[32px] bg-[radial-gradient(ellipse_at_85%_15%,_#7566D9_0%,_transparent_34%),linear-gradient(125deg,#211B50_0%,#30296B_48%,#155E68_100%)] px-6 py-7 text-white shadow-[0_24px_60px_rgba(35,31,83,.22)] ring-1 ring-white/10 sm:px-8 sm:py-9 lg:px-10"><div className="pointer-events-none absolute -right-20 -top-36 h-[390px] w-[390px] rounded-full border border-white/[.11]"/><div className="pointer-events-none absolute right-8 -top-24 h-[290px] w-[290px] rounded-full border border-white/[.08]"/><div className="pointer-events-none absolute -bottom-32 left-[35%] h-72 w-72 rounded-full bg-[#D7A454]/10 blur-3xl"/><div className="pointer-events-none absolute right-[27%] top-0 h-full w-px bg-white/[.06]"/><div className="relative grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center"><div className="max-w-2xl"><div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#E7BC79]/25 bg-[#E7BC79]/10 px-3 py-1.5 text-[14px] font-extrabold uppercase tracking-[.19em] text-[#F0C987]"><Sparkles size={11}/> Institutional overview</div><h2 className="max-w-xl text-[30px] font-extrabold leading-[1.14] tracking-[-.045em] sm:text-[40px]">A clearer perspective on your campus.</h2><p className="mt-3 max-w-xl text-[13px] leading-6 text-white/60">Bring student activity, admissions, academic programs and daily operations together in one considered workspace.</p><div className="mt-6 flex flex-wrap gap-2"><Link href="/admissions" className="inline-flex items-center gap-2 rounded-xl bg-[#F2B84B] px-4 py-2.5 text-[13px] font-extrabold text-[#29235C] transition hover:bg-[#F0C987]">Review admissions <ArrowUpRight size={13}/></Link><Link href="/students" className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/[.07] px-4 py-2.5 text-[13px] font-bold text-white transition hover:bg-white/[.13]">Student directory <ArrowUpRight size={13}/></Link></div></div><div className="w-full rounded-[24px] border border-white/[.16] bg-gradient-to-br from-white/[.14] to-white/[.045] p-6 shadow-[0_16px_38px_rgba(10,8,35,.16)] backdrop-blur-md lg:w-[260px]"><div className="flex items-center justify-between"><span className="text-[14px] font-extrabold uppercase tracking-[.16em] text-white/45">Current academic term</span><GraduationCap size={18} className="text-[#E7B66C]"/></div><p className="mt-4 text-[20px] font-bold tracking-[-.03em] text-white">{term?.name || "No active term"}</p><div className="mt-4 flex items-center gap-2 border-t border-white/10 pt-3 text-[14px] text-white/50"><span className="h-1.5 w-1.5 rounded-full bg-[#8BC49A]"/>Academic workspace</div></div></div></section>
 
-              <div className="mt-5 flex flex-wrap items-center gap-3 text-xs text-purple-100">
-                <span className="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2">
-                  <CalendarDays size={15} className="text-[#F0B556]" />
-                  Academic Year 2026–2027
-                </span>
-                <span className="inline-flex items-center gap-2 rounded-lg bg-white/10 px-3 py-2">
-                  <Activity size={15} className="text-[#F0B556]" />
-                  Institutional Overview
-                </span>
-              </div>
-            </div>
+    <section><div className="mb-4 flex flex-wrap items-end justify-between gap-2"><div><Eyebrow>At a glance</Eyebrow><h2 className="text-[20px] font-bold tracking-[-.04em] text-[#29264B]">Institutional performance</h2></div><span className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#8E8791]"><span className="h-1.5 w-1.5 rounded-full bg-[#6C9A7B]"/>{lastUpdated ? `Updated ${lastUpdated.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}` : "Live database figures"}</span></div><div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">{metrics.map((item) => <MetricCard key={item.label} item={item} loading={loading}/>)}</div></section>
 
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/students"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#F0B556] px-4 py-3 text-xs font-bold text-[#280A47] shadow-lg shadow-black/10 transition hover:bg-[#F6C775]"
-              >
-                <Plus size={16} />
-                Add New Student
-              </Link>
+    <AnalyticsCharts departments={departments} admissions={admissions}/>
+    <section className="grid grid-cols-1 items-start gap-6 2xl:grid-cols-[1.2fr_.8fr]"><div className="space-y-4"><div className="flex flex-wrap items-center justify-between gap-4"><div><Eyebrow>Student records</Eyebrow><h2 className="text-[20px] font-bold tracking-[-.04em] text-[#29264B]">Recently enrolled</h2></div><div className="relative"><Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#A69CA9]"/><input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Search students" className="w-[180px] rounded-xl border border-[#E7E5F1] bg-white py-2.5 pl-8 pr-3 text-[13px] outline-none transition placeholder:text-[#B1A9B3] focus:border-[#BCA9CA] sm:w-[220px]"/></div></div><StudentsPanel students={filteredStudents}/></div><TasksPanel tasks={tasks}/></section>
+    <section className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-[1.05fr_.95fr]"><EventsPanel events={events}/><Panel className="p-6 sm:p-7"><PanelTitle eyebrow="Your workspace" title="Quick access" subtitle="Go straight to the areas you use most"/><div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{QUICK_LINKS.map((item) => { const Icon = item.icon; const tones = { purple: "bg-[#EFECFF] text-[#6750D8]", gold: "bg-[#FBF4E7] text-[#A77A37]", blue: "bg-[#EDF4F7] text-[#568CA2]", green: "bg-[#EEF5EF] text-[#659276]" }; return <Link key={item.title} href={item.href} className="group flex min-h-[118px] items-center gap-4 rounded-[22px] border border-[#E7E5F1] bg-white p-5 shadow-[0_8px_24px_rgba(41,35,92,.035)] transition duration-300 hover:-translate-y-1 hover:border-[#C9C2F4] hover:bg-[#FAF9FF] hover:shadow-[0_16px_34px_rgba(41,35,92,.09)]"><span className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-[20px] ${tones[item.tone]}`}><Icon size={25} strokeWidth={2.2}/></span><span className="min-w-0 flex-1"><span className="block text-[16px] font-bold text-[#302D50]">{item.title}</span><span className="mt-1.5 block text-[14px] leading-5 text-[#77758E]">{item.detail}</span></span><ChevronRight size={14} className="text-[#B4AAB8] transition group-hover:translate-x-0.5 group-hover:text-[#6750D8]"/></Link>; })}</div><div className="mt-6 flex items-start gap-4 rounded-[22px] border border-[#E9E6F7] bg-gradient-to-r from-[#F4F1FF] via-[#F7F7FC] to-[#EFF8F7] p-5"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#6750D8]"><Activity size={15}/></span><div><p className="text-[13px] font-bold text-[#514457]">Dashboard data connection</p><p className="mt-1 text-[14px] leading-4 text-[#958B99]">{lastUpdated ? `Your dashboard was refreshed at ${lastUpdated.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}. Figures are retrieved from the SIS database.` : "Dashboard figures will appear here once the database responds."}</p></div></div></Panel></section>
 
-              <Link
-                href="/admissions"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-3 text-xs font-semibold text-white transition hover:bg-white/20"
-              >
-                View Admissions
-                <ArrowUpRight size={16} />
-              </Link>
-            </div>
-          </div>
-        </section>
-
-        {/* Statistics */}
-        <section>
-          <SectionTitle
-            title="Institutional Overview"
-            subtitle="A snapshot of your institution's performance"
-          />
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {stats.map((item) => (
-              <StatCard key={item.title} item={item} />
-            ))}
-          </div>
-        </section>
-
-        {/* Enrollment and Departments */}
-        <section className="grid grid-cols-1 gap-5 xl:grid-cols-3">
-          <Card className="xl:col-span-2">
-            <SectionTitle
-              title="Enrollment Trends"
-              subtitle="Monthly student enrollment overview"
-              action="View Reports"
-              href="/reports"
-            />
-
-            <div className="mb-6 flex flex-wrap items-center gap-4">
-              <div>
-                <p className="text-xs text-slate-500">Total enrollments</p>
-                <p className="mt-1 text-2xl font-bold text-[#280A47]">
-                  1,084
-                </p>
-              </div>
-
-              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
-                +12.5% this year
-              </span>
-            </div>
-
-            <div className="flex h-[230px] items-end justify-between gap-2 border-b border-slate-100 px-1 pt-4">
-              {enrollmentData.map((item) => (
-                <div
-                  key={item.month}
-                  className="flex h-full flex-1 flex-col items-center justify-end gap-2"
-                >
-                  <div className="flex h-full w-full items-end justify-center">
-                    <div
-                      title={`${item.students} enrollments`}
-                      className="w-full max-w-[32px] rounded-t-lg bg-gradient-to-t from-[#70439A] to-[#B18AD2] transition-all duration-300 hover:from-[#F0B556] hover:to-[#F6D99D]"
-                      style={{
-                        height: `${(item.students / maxEnrollment) * 100}%`,
-                        minHeight: "8px",
-                      }}
-                    />
-                  </div>
-                  <span className="text-[10px] font-medium text-slate-400 sm:text-xs">
-                    {item.month}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </Card>
-
-          <Card>
-            <SectionTitle
-              title="Department Distribution"
-              subtitle="Students by department"
-            />
-
-            <div className="space-y-5">
-              {departments.map((department, index) => (
-                <div key={department.name}>
-                  <div className="mb-2 flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold text-slate-600">
-                      {department.name}
-                    </span>
-                    <span className="text-xs font-bold text-[#280A47]">
-                      {department.students}
-                    </span>
-                  </div>
-
-                  <div className="h-2 overflow-hidden rounded-full bg-slate-100">
-                    <div
-                      className={`h-full rounded-full ${
-                        index === 0
-                          ? "bg-[#70439A]"
-                          : index === 1
-                            ? "bg-[#F0B556]"
-                            : index === 2
-                              ? "bg-[#6598C9]"
-                              : index === 3
-                                ? "bg-[#69A995]"
-                                : "bg-[#D28A9A]"
-                      }`}
-                      style={{ width: `${department.percentage}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <Link
-              href="/programs"
-              className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-[#E9DDF2] py-3 text-xs font-semibold text-[#70439A] transition hover:bg-[#F8F3FC]"
-            >
-              View All Departments
-              <ArrowRight size={14} />
-            </Link>
-          </Card>
-        </section>
-
-        {/* Admissions and Activity */}
-        <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-          <Card>
-            <SectionTitle
-              title="Admissions Pipeline"
-              subtitle="Current application status"
-              action="Manage Admissions"
-              href="/admissions"
-            />
-
-            <div className="space-y-5">
-              {admissionStages.map((stage, index) => (
-                <div key={stage.label}>
-                  <div className="mb-2 flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-600">
-                      {stage.label}
-                    </span>
-                    <span className="text-xs font-bold text-[#280A47]">
-                      {stage.count}
-                    </span>
-                  </div>
-
-                  <div className="h-2.5 overflow-hidden rounded-full bg-slate-100">
-                    <div
-                      className={`h-full rounded-full ${
-                        index === 0
-                          ? "bg-[#70439A]"
-                          : index === 1
-                            ? "bg-[#E6B44E]"
-                            : index === 2
-                              ? "bg-emerald-500"
-                              : index === 3
-                                ? "bg-blue-400"
-                                : "bg-rose-400"
-                      }`}
-                      style={{ width: `${stage.percentage}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </Card>
-
-          <Card>
-            <SectionTitle
-              title="Recent Activity"
-              subtitle="Latest updates across your institution"
-              action="View All"
-              href="/activity"
-            />
-
-            <div className="space-y-5">
-              {activities.map((activity, index) => {
-                const Icon = activity.icon;
-
-                return (
-                  <div key={index} className="flex gap-3">
-                    <div
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${activity.color}`}
-                    >
-                      <Icon size={18} />
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-xs font-bold text-[#280A47]">
-                        {activity.title}
-                      </h3>
-                      <p className="mt-1 text-xs leading-5 text-slate-500">
-                        {activity.description}
-                      </p>
-                      <p className="mt-1 text-[10px] text-slate-400">
-                        {activity.time}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </Card>
-        </section>
-
-        {/* Tasks and Events */}
-        <section className="grid grid-cols-1 gap-5 xl:grid-cols-2">
-          <Card>
-            <SectionTitle
-              title="Pending Tasks & Alerts"
-              subtitle="Items that need your attention"
-              action="View All Tasks"
-              href="/tasks"
-            />
-
-            <div className="space-y-3">
-              {tasks.map((task, index) => {
-                const Icon = task.icon;
-
-                return (
-                  <div
-                    key={index}
-                    className="flex items-center gap-3 rounded-xl border border-slate-100 p-3 transition hover:border-[#DCC9EB] hover:bg-[#FCFAFE]"
-                  >
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F5EFFA] text-[#70439A]">
-                      <Icon size={18} />
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <h3 className="text-xs font-bold text-[#280A47]">
-                        {task.title}
-                      </h3>
-                      <p className="mt-1 text-[11px] text-slate-500">
-                        {task.detail}
-                      </p>
-                    </div>
-
-                    <span
-                      className={`shrink-0 rounded-full px-2.5 py-1 text-[10px] font-bold ${
-                        task.priority === "High"
-                          ? "bg-rose-50 text-rose-600"
-                          : "bg-amber-50 text-amber-700"
-                      }`}
-                    >
-                      {task.priority}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </Card>
-
-          <Card>
-            <SectionTitle
-              title="Upcoming Events"
-              subtitle="Important dates and activities"
-              action="View Calendar"
-              href="/timetable"
-            />
-
-            <div className="space-y-3">
-              {events.map((event, index) => (
-                <div
-                  key={index}
-                  className="flex items-center gap-4 rounded-xl border border-slate-100 p-3 transition hover:border-[#DCC9EB] hover:bg-[#FCFAFE]"
-                >
-                  <div className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl bg-[#F5EFFA]">
-                    <span className="text-lg font-bold leading-none text-[#280A47]">
-                      {event.day}
-                    </span>
-                    <span className="mt-1 text-[9px] font-bold tracking-wider text-[#9A7AB3]">
-                      {event.month}
-                    </span>
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <h3 className="text-xs font-bold text-[#280A47]">
-                      {event.title}
-                    </h3>
-                    <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-500">
-                      <Clock3 size={12} />
-                      {event.time}
-                    </p>
-                    <p className="mt-1 flex items-center gap-1 text-[11px] text-slate-400">
-                      <Building2 size={12} />
-                      {event.location}
-                    </p>
-                  </div>
-
-                  <ChevronRight size={17} className="shrink-0 text-slate-400" />
-                </div>
-              ))}
-            </div>
-          </Card>
-        </section>
-
-        {/* Quick Access */}
-        <section>
-          <SectionTitle
-            title="Quick Access"
-            subtitle="Frequently used modules and shortcuts"
-          />
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {quickLinks.map((item) => {
-              const Icon = item.icon;
-
-              return (
-                <Link
-                  key={item.title}
-                  href={item.href}
-                  className="group flex items-center gap-4 rounded-2xl border border-slate-100 bg-white p-4 shadow-[0_4px_24px_rgba(40,10,71,0.04)] transition duration-300 hover:-translate-y-1 hover:border-[#DCC9EB] hover:shadow-lg"
-                >
-                  <div
-                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${item.color} transition group-hover:scale-105`}
-                  >
-                    <Icon size={21} />
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <h3 className="text-sm font-bold text-[#280A47]">
-                      {item.title}
-                    </h3>
-                    <p className="mt-1 text-xs text-slate-500">
-                      {item.description}
-                    </p>
-                  </div>
-
-                  <ArrowUpRight
-                    size={17}
-                    className="shrink-0 text-slate-300 transition group-hover:text-[#70439A]"
-                  />
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* Footer */}
-        <div className="flex flex-col items-center justify-between gap-2 border-t border-slate-200 py-5 text-center sm:flex-row sm:text-left">
-          <p className="text-[11px] text-slate-400">
-            Student Information System · Academic Year 2026–2027
-          </p>
-          <p className="text-[11px] text-slate-400">
-            Designed for efficient academic management
-          </p>
-        </div>
-      </div>
-    </div>
-  );
+    <footer className="flex flex-col justify-between gap-2 border-t border-[#E8E1DC] pt-4 text-[14px] text-[#85829A] sm:flex-row"><span>PI-NC Student Information System</span><span>Academic administration workspace · {new Date().getFullYear()}</span></footer>
+  </div></main>;
 }

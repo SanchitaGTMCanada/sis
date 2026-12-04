@@ -24,7 +24,7 @@ export default function DashboardLayout({ children }) {
           onMenuClick={() => setSidebarOpen(true)}
         />
 
-        <main className="mx-auto min-h-[calc(100vh-150px)] w-full max-w-[1700px] p-5 sm:p-7 lg:p-9">
+        <main className="mx-auto min-h-[calc(100vh-150px)] w-full max-w-[1700px] p-2 sm:p-2 lg:p-2 bg-[radial-gradient(ellipse_at_top_left,_#F0EDFF_0%,_#F6F7FC_42%,_#F1F6F8_100%)]">
           {children}
         </main>
 

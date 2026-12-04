@@ -1,621 +1,427 @@
 
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import {
-  GraduationCap,
-  BookOpen,
-  Users,
-  Building2,
   Plus,
   Search,
-  Filter,
-  Layers3,
+  BookOpen,
+  Pencil,
+  Trash2,
   X,
+  Loader2,
+  AlertCircle,
 } from "lucide-react";
 
 import {
-  initialPrograms,
-  initialCourses,
-} from "./data/programData";
-
-import ProgramsTable from "./components/ProgramsTable";
-import CoursesTable from "./components/CoursesTable";
-import ProgramFormModal from "./components/ProgramFormModal";
-
-const tabs = ["Programs", "Courses", "Curriculum"];
-
-function StatCard({ icon: Icon, label, value, description }) {
-  return (
-    <div className="rounded-xl border border-[#EAE4D9] bg-white p-5">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-sm font-medium text-[#716B76]">
-            {label}
-          </p>
-
-          <h3 className="mt-2 text-3xl font-bold text-[#28212D]">
-            {value}
-          </h3>
-
-          <p className="mt-2 text-sm text-[#919B89]">
-            {description}
-          </p>
-        </div>
-
-        <div className="rounded-xl bg-[#F1EAF7] p-3">
-          <Icon size={22} className="text-[#280A47]" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function StatusBadge({ status }) {
-  const styles = {
-    Active: "bg-[#EDF5EF] text-[#527A5B]",
-    Inactive: "bg-[#FBECEE] text-[#B02D30]",
-  };
-
-  return (
-    <span
-      className={`rounded-full px-3 py-1 text-xs font-semibold ${
-        styles[status] || "bg-gray-100 text-gray-600"
-      }`}
-    >
-      {status}
-    </span>
-  );
-}
+  getPrograms,
+  getDepartments,
+  createProgram,
+} from "@/lib/api";
 
 export default function ProgramsPage() {
-  const [activeTab, setActiveTab] = useState("Programs");
+  const [programs, setPrograms] = useState([]);
+  const [departments, setDepartments] = useState([]);
 
-  const [programs, setPrograms] = useState(initialPrograms);
-  const [courses, setCourses] = useState(initialCourses);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("All");
+  const [showForm, setShowForm] = useState(false);
 
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editingItem, setEditingItem] = useState(null);
-  const [selectedItem, setSelectedItem] = useState(null);
+  const [form, setForm] = useState({
+    name: "",
+    code: "",
+    durationYears: "",
+    departmentId: "",
+  });
 
-  const isProgramTab = activeTab === "Programs";
-  const isCourseTab = activeTab === "Courses";
+  const loadData = async () => {
+    try {
+      setLoading(true);
+      setError("");
 
-  const activePrograms = programs.filter(
-    (program) => program.status === "Active"
-  ).length;
+      const [programResponse, departmentResponse] = await Promise.all([
+        getPrograms(),
+        getDepartments(),
+      ]);
 
-  const activeCourses = courses.filter(
-    (course) => course.status === "Active"
-  ).length;
-
-  const totalStudents = programs.reduce(
-    (total, program) => total + Number(program.students || 0),
-    0
-  );
-
-  const totalDepartments = new Set(
-    programs.map((program) => program.department)
-  ).size;
-
-  // Filter programs
-  const filteredPrograms = useMemo(() => {
-    return programs.filter((program) => {
-      const searchValue = search.toLowerCase();
-
-      const matchesSearch = [
-        program.name,
-        program.code,
-        program.department,
-        program.credential,
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(searchValue);
-
-      const matchesStatus =
-        statusFilter === "All" ||
-        program.status === statusFilter;
-
-      return matchesSearch && matchesStatus;
-    });
-  }, [programs, search, statusFilter]);
-
-  // Filter courses
-  const filteredCourses = useMemo(() => {
-    return courses.filter((course) => {
-      const searchValue = search.toLowerCase();
-
-      const matchesSearch = [
-        course.name,
-        course.code,
-        course.department,
-        ...(course.programs || []),
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(searchValue);
-
-      const matchesStatus =
-        statusFilter === "All" ||
-        course.status === statusFilter;
-
-      return matchesSearch && matchesStatus;
-    });
-  }, [courses, search, statusFilter]);
-
-  // Open add modal
-  function handleAdd() {
-    setEditingItem(null);
-    setModalOpen(true);
-  }
-
-  // Open edit modal
-  function handleEdit(item) {
-    setEditingItem(item);
-    setModalOpen(true);
-  }
-
-  // Save program or course
-  function handleSave(formData) {
-    if (isProgramTab) {
-      if (editingItem) {
-        setPrograms((previous) =>
-          previous.map((program) =>
-            program.id === editingItem.id
-              ? { ...program, ...formData }
-              : program
-          )
-        );
-      } else {
-        setPrograms((previous) => [
-          ...previous,
-          {
-            ...formData,
-            id: Date.now(),
-            students: 0,
-          },
-        ]);
-      }
+      setPrograms(programResponse.data || []);
+      setDepartments(departmentResponse.data || []);
+    } catch (err) {
+      setError(err.message || "Unable to load programs.");
+    } finally {
+      setLoading(false);
     }
+  };
 
-    if (isCourseTab) {
-      if (editingItem) {
-        setCourses((previous) =>
-          previous.map((course) =>
-            course.id === editingItem.id
-              ? { ...course, ...formData }
-              : course
-          )
-        );
-      } else {
-        setCourses((previous) => [
-          ...previous,
-          {
-            ...formData,
-            id: Date.now(),
-          },
-        ]);
-      }
+  useEffect(() => {
+    loadData();
+  }, []);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+
+    setForm((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    try {
+      setSaving(true);
+      setError("");
+      setSuccess("");
+
+      await createProgram({
+        name: form.name.trim(),
+        code: form.code.trim().toUpperCase(),
+        durationYears: Number(form.durationYears),
+        departmentId: Number(form.departmentId),
+      });
+
+      setSuccess("Program created successfully.");
+
+      setForm({
+        name: "",
+        code: "",
+        durationYears: "",
+        departmentId: "",
+      });
+
+      setShowForm(false);
+
+      await loadData();
+    } catch (err) {
+      setError(err.message || "Unable to create program.");
+    } finally {
+      setSaving(false);
     }
+  };
 
-    setModalOpen(false);
-    setEditingItem(null);
-  }
+  const filteredPrograms = programs.filter((program) => {
+    const searchText = search.toLowerCase();
 
-  // Close form
-  function handleCloseModal() {
-    setModalOpen(false);
-    setEditingItem(null);
-  }
-
-  // Reset search and filters
-  function resetFilters() {
-    setSearch("");
-    setStatusFilter("All");
-  }
-
-  const currentCount = isProgramTab
-    ? filteredPrograms.length
-    : filteredCourses.length;
+    return (
+      program.name.toLowerCase().includes(searchText) ||
+      program.code.toLowerCase().includes(searchText) ||
+      program.department?.name?.toLowerCase().includes(searchText)
+    );
+  });
 
   return (
-    <div className="space-y-6 pb-8">
-
-      {/* Page heading */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div className="min-h-screen bg-[#F8F6FA] p-5 md:p-8">
+      {/* Page Header */}
+      <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <div className="mb-2 flex items-center gap-2 text-sm text-[#716B76]">
-            <span>Academic Management</span>
+          <div className="mb-2 flex items-center gap-2 text-sm text-gray-500">
+            <span>Academics</span>
             <span>/</span>
-            <span className="font-medium text-[#280A47]">
-              Programs & Courses
-            </span>
+            <span className="font-medium text-[#280A47]">Programs</span>
           </div>
 
-          <h1 className="text-2xl font-bold text-[#28212D] sm:text-3xl">
-            Programs & Courses
+          <h1 className="text-2xl font-bold text-[#280A47] md:text-3xl">
+            Academic Programs
           </h1>
 
-          <p className="mt-2 text-sm text-[#716B76]">
-            Manage academic programs, courses and curriculum structures.
+          <p className="mt-2 text-sm text-gray-500">
+            Manage academic programs and their department assignments.
           </p>
         </div>
 
-        {activeTab !== "Curriculum" && (
-          <button
-            type="button"
-            onClick={handleAdd}
-            className="flex items-center justify-center gap-2 rounded-lg bg-[#280A47] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#3B1760]"
-          >
-            <Plus size={18} />
-            Add {isProgramTab ? "Program" : "Course"}
-          </button>
-        )}
+        <button
+          onClick={() => {
+            setError("");
+            setSuccess("");
+            setShowForm(true);
+          }}
+          className="flex items-center justify-center gap-2 rounded-xl bg-[#280A47] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3B1462]"
+        >
+          <Plus size={18} />
+          Add Program
+        </button>
       </div>
 
-      {/* Statistics */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          icon={GraduationCap}
-          label="Total Programs"
-          value={programs.length}
-          description={`${activePrograms} active programs`}
-        />
+      {/* Notifications */}
+      {error && (
+        <div className="mb-5 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          <AlertCircle size={18} />
+          {error}
+        </div>
+      )}
 
-        <StatCard
-          icon={BookOpen}
-          label="Total Courses"
-          value={courses.length}
-          description={`${activeCourses} active courses`}
-        />
+      {success && (
+        <div className="mb-5 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700">
+          {success}
+        </div>
+      )}
 
-        <StatCard
-          icon={Users}
-          label="Enrolled Students"
-          value={totalStudents.toLocaleString()}
-          description="Across all programs"
-        />
+      {/* Summary Cards */}
+      <div className="mb-7 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-gray-500">Total Programs</p>
+              <h2 className="mt-2 text-3xl font-bold text-[#280A47]">
+                {programs.length}
+              </h2>
+            </div>
 
-        <StatCard
-          icon={Building2}
-          label="Departments"
-          value={totalDepartments}
-          description="Academic departments"
-        />
-      </div>
-
-      {/* Main content */}
-      <div className="overflow-hidden rounded-xl border border-[#EAE4D9] bg-white">
-
-        {/* Tabs */}
-        <div className="flex flex-wrap gap-1 border-b border-[#EAE4D9] px-4 pt-3 sm:px-6">
-          {tabs.map((tab) => (
-            <button
-              key={tab}
-              type="button"
-              onClick={() => {
-                setActiveTab(tab);
-                resetFilters();
-              }}
-              className={`border-b-2 px-4 py-3 text-sm font-semibold transition ${
-                activeTab === tab
-                  ? "border-[#280A47] text-[#280A47]"
-                  : "border-transparent text-[#716B76] hover:text-[#280A47]"
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
+            <div className="rounded-xl bg-[#F3ECF9] p-3 text-[#280A47]">
+              <BookOpen size={23} />
+            </div>
+          </div>
         </div>
 
-        {/* Search and filters */}
-        {activeTab !== "Curriculum" && (
-          <div className="flex flex-col justify-between gap-4 border-b border-[#EAE4D9] p-4 sm:flex-row sm:items-center sm:px-6">
-            <div className="relative w-full sm:max-w-md">
-              <Search
-                size={18}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#919B89]"
-              />
-
-              <input
-                type="text"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder={`Search ${activeTab.toLowerCase()}...`}
-                className="w-full rounded-lg border border-[#EAE4D9] py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-[#280A47]"
-              />
-            </div>
-
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center gap-2 text-sm text-[#716B76]">
-                <Filter size={17} />
-                Status
-              </div>
-
-              <select
-                value={statusFilter}
-                onChange={(event) =>
-                  setStatusFilter(event.target.value)
-                }
-                className="rounded-lg border border-[#EAE4D9] bg-white px-3 py-2.5 text-sm outline-none focus:border-[#280A47]"
-              >
-                <option value="All">All Statuses</option>
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-              </select>
-
-              {(search || statusFilter !== "All") && (
-                <button
-                  type="button"
-                  onClick={resetFilters}
-                  className="text-sm font-semibold text-[#B02D30] hover:underline"
-                >
-                  Clear filters
-                </button>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Results count */}
-        {activeTab !== "Curriculum" && (
-          <div className="px-6 py-3">
-            <p className="text-sm text-[#716B76]">
-              Showing{" "}
-              <span className="font-semibold text-[#28212D]">
-                {currentCount}
-              </span>{" "}
-              {activeTab.toLowerCase()}
-            </p>
-          </div>
-        )}
-
-        {/* Programs table */}
-        {isProgramTab && (
-          <ProgramsTable
-            programs={filteredPrograms}
-            onView={(program) =>
-              setSelectedItem({
-                ...program,
-                type: "Program",
-              })
-            }
-            onEdit={handleEdit}
-          />
-        )}
-
-        {/* Courses table */}
-        {isCourseTab && (
-          <CoursesTable
-            courses={filteredCourses}
-            onView={(course) =>
-              setSelectedItem({
-                ...course,
-                type: "Course",
-              })
-            }
-            onEdit={handleEdit}
-          />
-        )}
-
-        {/* Curriculum */}
-        {activeTab === "Curriculum" && (
-          <div className="space-y-5 p-5 sm:p-6">
+        <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+          <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-lg font-bold text-[#28212D]">
-                Program Curriculum
+              <p className="text-sm text-gray-500">Departments</p>
+              <h2 className="mt-2 text-3xl font-bold text-[#280A47]">
+                {departments.length}
               </h2>
-
-              <p className="mt-1 text-sm text-[#716B76]">
-                View courses assigned to each academic program.
-              </p>
             </div>
 
-            {programs.map((program) => {
-              const assignedCourses = courses.filter((course) =>
-                course.programs?.includes(program.name)
-              );
-
-              const semesterGroups = assignedCourses.reduce(
-                (groups, course) => {
-                  const semester = course.semester || "Unassigned";
-
-                  if (!groups[semester]) {
-                    groups[semester] = [];
-                  }
-
-                  groups[semester].push(course);
-
-                  return groups;
-                },
-                {}
-              );
-
-              return (
-                <div
-                  key={program.id}
-                  className="overflow-hidden rounded-xl border border-[#EAE4D9]"
-                >
-                  <div className="flex flex-col justify-between gap-3 bg-[#F8F7F4] p-5 sm:flex-row sm:items-center">
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-wide text-[#919B89]">
-                        {program.code}
-                      </p>
-
-                      <h3 className="mt-1 text-lg font-bold text-[#280A47]">
-                        {program.name}
-                      </h3>
-
-                      <p className="mt-1 text-sm text-[#716B76]">
-                        {program.department} · {program.duration} ·{" "}
-                        {program.totalCredits} credits
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                      <span className="text-sm text-[#716B76]">
-                        {assignedCourses.length} courses
-                      </span>
-
-                      <StatusBadge status={program.status} />
-                    </div>
-                  </div>
-
-                  <div className="space-y-5 p-5">
-                    {Object.keys(semesterGroups).length > 0 ? (
-                      Object.entries(semesterGroups).map(
-                        ([semester, semesterCourses]) => (
-                          <div key={semester}>
-                            <div className="mb-3 flex items-center gap-2">
-                              <Layers3
-                                size={17}
-                                className="text-[#280A47]"
-                              />
-
-                              <h4 className="text-sm font-bold text-[#28212D]">
-                                {semester}
-                              </h4>
-                            </div>
-
-                            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                              {semesterCourses.map((course) => (
-                                <div
-                                  key={course.id}
-                                  className="rounded-lg border border-[#EAE4D9] p-4"
-                                >
-                                  <p className="text-xs font-semibold text-[#919B89]">
-                                    {course.code}
-                                  </p>
-
-                                  <p className="mt-1 text-sm font-semibold text-[#28212D]">
-                                    {course.name}
-                                  </p>
-
-                                  <div className="mt-3 flex items-center justify-between">
-                                    <span className="text-xs text-[#716B76]">
-                                      {course.department}
-                                    </span>
-
-                                    <span className="rounded-md bg-[#F1EAF7] px-2 py-1 text-xs font-semibold text-[#68428A]">
-                                      {course.credits} Credits
-                                    </span>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )
-                      )
-                    ) : (
-                      <div className="rounded-lg border border-dashed border-[#EAE4D9] px-5 py-10 text-center">
-                        <BookOpen
-                          size={28}
-                          className="mx-auto text-[#C9C1CE]"
-                        />
-
-                        <p className="mt-3 text-sm font-semibold text-[#28212D]">
-                          No courses assigned
-                        </p>
-
-                        <p className="mt-1 text-sm text-[#919B89]">
-                          Courses assigned to this program will appear here.
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
+            <div className="rounded-xl bg-[#FFF5E5] p-3 text-[#D18A24]">
+              <BookOpen size={23} />
+            </div>
           </div>
-        )}
+        </div>
       </div>
 
-      {/* Add/Edit modal */}
-      <ProgramFormModal
-        isOpen={modalOpen}
-        onClose={handleCloseModal}
-        onSave={handleSave}
-        editingItem={editingItem}
-        type={isProgramTab ? "program" : "course"}
-        programs={programs}
-      />
+      {/* Programs Table */}
+      <div className="overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-sm">
+        <div className="flex flex-col justify-between gap-4 border-b border-gray-100 p-5 sm:flex-row sm:items-center">
+          <div>
+            <h2 className="font-bold text-[#280A47]">All Programs</h2>
+            <p className="mt-1 text-xs text-gray-500">
+              View and manage registered academic programs.
+            </p>
+          </div>
 
-      {/* Details modal */}
-      {selectedItem && (
-        <div
-          className="fixed inset-0 z-[70] flex items-center justify-center bg-black/45 p-4"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              setSelectedItem(null);
-            }
-          }}
-        >
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="details-title"
-            className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white shadow-2xl"
-          >
-            <div className="flex items-center justify-between border-b border-[#EAE4D9] px-6 py-5">
+          <div className="relative w-full sm:max-w-xs">
+            <Search
+              size={18}
+              className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
+            />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search programs..."
+              className="w-full rounded-xl border border-gray-200 py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-[#280A47]"
+            />
+          </div>
+        </div>
+
+        {loading ? (
+          <div className="flex items-center justify-center gap-3 py-16 text-sm text-gray-500">
+            <Loader2 className="animate-spin" size={20} />
+            Loading programs...
+          </div>
+        ) : filteredPrograms.length === 0 ? (
+          <div className="px-5 py-16 text-center">
+            <BookOpen className="mx-auto mb-3 text-gray-300" size={38} />
+            <h3 className="font-semibold text-gray-700">
+              No programs found
+            </h3>
+            <p className="mt-1 text-sm text-gray-400">
+              Add your first academic program to get started.
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[700px] text-left">
+              <thead className="bg-[#FAF8FC] text-xs uppercase tracking-wider text-gray-500">
+                <tr>
+                  <th className="px-6 py-4 font-semibold">Program</th>
+                  <th className="px-6 py-4 font-semibold">Code</th>
+                  <th className="px-6 py-4 font-semibold">Department</th>
+                  <th className="px-6 py-4 font-semibold">Duration</th>
+                  <th className="px-6 py-4 font-semibold">Students</th>
+                  <th className="px-6 py-4 font-semibold">Actions</th>
+                </tr>
+              </thead>
+
+              <tbody className="divide-y divide-gray-100">
+                {filteredPrograms.map((program) => (
+                  <tr
+                    key={program.id}
+                    className="transition hover:bg-[#FCFAFD]"
+                  >
+                    <td className="px-6 py-4">
+                      <p className="font-semibold text-gray-800">
+                        {program.name}
+                      </p>
+                    </td>
+
+                    <td className="px-6 py-4">
+                      <span className="rounded-lg bg-[#F3ECF9] px-3 py-1.5 text-xs font-semibold text-[#280A47]">
+                        {program.code}
+                      </span>
+                    </td>
+
+                    <td className="px-6 py-4 text-sm text-gray-600">
+                      {program.department?.name || "—"}
+                    </td>
+
+                    <td className="px-6 py-4 text-sm text-gray-600">
+                      {program.durationYears} years
+                    </td>
+
+                    <td className="px-6 py-4 text-sm font-medium text-gray-700">
+                      {program._count?.students ?? 0}
+                    </td>
+
+                    <td className="px-6 py-4">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          disabled
+                          title="Edit feature coming soon"
+                          className="rounded-lg p-2 text-gray-400 opacity-50"
+                        >
+                          <Pencil size={16} />
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled
+                          title="Delete feature coming soon"
+                          className="rounded-lg p-2 text-gray-400 opacity-50"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <div className="border-t border-gray-100 px-6 py-4 text-xs text-gray-500">
+          Showing {filteredPrograms.length} of {programs.length} programs
+        </div>
+      </div>
+
+      {/* Add Program Modal */}
+      {showForm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-lg rounded-2xl bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-gray-100 p-6">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-[#919B89]">
-                  {selectedItem.type} Details
-                </p>
-
-                <h2
-                  id="details-title"
-                  className="mt-1 text-xl font-bold text-[#280A47]"
-                >
-                  {selectedItem.name}
+                <h2 className="text-xl font-bold text-[#280A47]">
+                  Add New Program
                 </h2>
+                <p className="mt-1 text-sm text-gray-500">
+                  Enter the academic program details.
+                </p>
               </div>
 
               <button
                 type="button"
-                onClick={() => setSelectedItem(null)}
-                className="rounded-lg p-2 text-[#716B76] hover:bg-[#F8F7F4]"
-                aria-label="Close details"
+                onClick={() => setShowForm(false)}
+                className="rounded-lg p-2 text-gray-500 transition hover:bg-gray-100"
               >
                 <X size={20} />
               </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 p-6 sm:grid-cols-2">
-              {Object.entries(selectedItem)
-                .filter(
-                  ([key]) => key !== "id" && key !== "type"
-                )
-                .map(([key, value]) => (
-                  <div
-                    key={key}
-                    className="rounded-lg bg-[#F8F7F4] p-4"
-                  >
-                    <p className="text-xs font-semibold capitalize text-[#919B89]">
-                      {key.replace(/([A-Z])/g, " $1")}
-                    </p>
+            <form onSubmit={handleSubmit} className="space-y-5 p-6">
+              <div>
+                <label className="mb-2 block text-sm font-medium text-gray-700">
+                  Program Name *
+                </label>
+                <input
+                  type="text"
+                  name="name"
+                  value={form.name}
+                  onChange={handleChange}
+                  placeholder="e.g. Bachelor of Computer Applications"
+                  required
+                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#280A47]"
+                />
+              </div>
 
-                    <p className="mt-2 break-words text-sm font-semibold text-[#28212D]">
-                      {Array.isArray(value)
-                        ? value.join(", ") || "None"
-                        : String(value)}
-                    </p>
-                  </div>
-                ))}
-            </div>
+              <div>
+                <label className="mb-2 block text-sm font-medium text-gray-700">
+                  Program Code *
+                </label>
+                <input
+                  type="text"
+                  name="code"
+                  value={form.code}
+                  onChange={handleChange}
+                  placeholder="e.g. BCA"
+                  required
+                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm uppercase outline-none focus:border-[#280A47]"
+                />
+              </div>
 
-            <div className="flex justify-end border-t border-[#EAE4D9] p-5">
-              <button
-                type="button"
-                onClick={() => setSelectedItem(null)}
-                className="rounded-lg bg-[#280A47] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#3B1760]"
-              >
-                Close
-              </button>
-            </div>
+              <div>
+                <label className="mb-2 block text-sm font-medium text-gray-700">
+                  Duration (Years) *
+                </label>
+                <input
+                  type="number"
+                  name="durationYears"
+                  value={form.durationYears}
+                  onChange={handleChange}
+                  min="1"
+                  step="1"
+                  placeholder="e.g. 3"
+                  required
+                  className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#280A47]"
+                />
+              </div>
+
+              <div>
+                <label className="mb-2 block text-sm font-medium text-gray-700">
+                  Department *
+                </label>
+                <select
+                  name="departmentId"
+                  value={form.departmentId}
+                  onChange={handleChange}
+                  required
+                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 text-sm outline-none focus:border-[#280A47]"
+                >
+                  <option value="">Select Department</option>
+
+                  {departments.map((department) => (
+                    <option key={department.id} value={department.id}>
+                      {department.name} ({department.code})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="flex justify-end gap-3 border-t border-gray-100 pt-5">
+                <button
+                  type="button"
+                  onClick={() => setShowForm(false)}
+                  className="rounded-xl border border-gray-200 px-5 py-3 text-sm font-semibold text-gray-600 hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  disabled={saving || departments.length === 0}
+                  className="flex items-center gap-2 rounded-xl bg-[#280A47] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#3B1462] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {saving && <Loader2 size={16} className="animate-spin" />}
+                  {saving ? "Saving..." : "Save Program"}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
