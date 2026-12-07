@@ -486,7 +486,91 @@ function FlagIcon() {
   return <Activity size={19} />;
 }
 function EventsPanel({ events }) {
-  return <Panel className="p-6 sm:p-7"><PanelTitle eyebrow="Campus calendar" title="Upcoming events" subtitle="Dates to keep on your institution's radar" href="/events" action="Open calendar"/>{events.length === 0 ? <EmptyState icon={CalendarDays}>No upcoming events have been scheduled.</EmptyState> : <div className="divide-y divide-[#F0EBF0]">{events.map((event) => { const date = event.startDate ? new Date(event.startDate) : null; const valid = date && !Number.isNaN(date.getTime()); return <article key={event.id} className="flex gap-4 py-5 first:pt-1 last:pb-1 transition"><div className="flex w-[72px] shrink-0 flex-col items-center justify-center rounded-[20px] bg-gradient-to-br from-[#EFECFF] via-[#E9E5FF] to-[#DCD5FF] py-3 text-[#5D48C5] shadow-sm"><span className="text-[22px] font-extrabold leading-none">{valid ? date.getDate() : "—"}</span><span className="mt-1 text-[14px] font-extrabold uppercase tracking-wider">{valid ? date.toLocaleDateString("en-IN", { month: "short" }) : "Date"}</span></div><div className="min-w-0 flex-1"><p className="text-[17px] font-extrabold tracking-[-.02em] text-[#302D50]">{event.title}</p>{event.description && <p className="mt-1 line-clamp-1 text-[13px] text-[#958C99]">{event.description}</p>}<div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[14px] text-[#85829A]"><span className="inline-flex items-center gap-1"><CalendarClock size={10}/>{formatDateTime(event.startDate)}</span>{event.location && <span className="inline-flex items-center gap-1"><MapPin size={10}/>{event.location}</span>}</div></div></article>; })}</div>}</Panel>;
+  const eventTones = [
+    { soft: "from-[#EFECFF] to-[#E2DCFF]", ink: "text-[#6750D8]", rail: "bg-[#6750D8]", icon: CalendarDays },
+    { soft: "from-[#E6F6F3] to-[#D2EEE8]", ink: "text-[#168C80]", rail: "bg-[#159A91]", icon: GraduationCap },
+    { soft: "from-[#FFF3DE] to-[#FFE6B8]", ink: "text-[#B77B20]", rail: "bg-[#E6A23C]", icon: Users },
+    { soft: "from-[#FDEDEC] to-[#F9D9D7]", ink: "text-[#D2605B]", rail: "bg-[#E16B63]", icon: Sparkles },
+  ];
+
+  const upcomingCount = events.length;
+  const nextEvent = events[0];
+
+  return (
+    <Panel className="p-6 sm:p-7">
+      <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <Eyebrow>Campus calendar</Eyebrow>
+          <h2 className="text-[25px] font-extrabold tracking-[-.045em] text-[#25234A]">Upcoming events</h2>
+          <p className="mt-1.5 text-[14px] leading-6 text-[#77758E]">Important dates and activities across your campus</p>
+        </div>
+        <Link href="/events" className="inline-flex items-center gap-1.5 rounded-xl border border-[#E7E2F3] bg-[#F8F6FF] px-3.5 py-2.5 text-[13px] font-extrabold text-[#6750D8] transition hover:border-[#D5CCF2] hover:bg-[#F0EDFF]">
+          Open calendar <ArrowUpRight size={14}/>
+        </Link>
+      </div>
+
+      <div className="mb-5 grid grid-cols-2 gap-3">
+        <div className="relative overflow-hidden rounded-[20px] border border-[#E7E1F7] bg-gradient-to-br from-[#F5F2FF] to-white p-4">
+          <span className="absolute -right-4 -top-5 h-20 w-20 rounded-full bg-[#6750D8]/[.07]" />
+          <div className="relative flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-[15px] bg-white text-[#6750D8] shadow-sm"><CalendarDays size={20}/></span>
+            <div><p className="text-[25px] font-extrabold leading-none tracking-[-.05em] text-[#29264B]">{upcomingCount}</p><p className="mt-1.5 text-[11px] font-extrabold uppercase tracking-[.12em] text-[#89839A]">Scheduled</p></div>
+          </div>
+        </div>
+        <div className="relative overflow-hidden rounded-[20px] border border-[#DCEDE9] bg-gradient-to-br from-[#EFF9F6] to-white p-4">
+          <span className="absolute -right-4 -top-5 h-20 w-20 rounded-full bg-[#159A91]/[.07]" />
+          <div className="relative flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-[15px] bg-white text-[#159A91] shadow-sm"><Clock3 size={20}/></span>
+            <div className="min-w-0"><p className="truncate text-[15px] font-extrabold leading-tight text-[#29264B]">{nextEvent?.startDate ? formatDate(nextEvent.startDate) : "—"}</p><p className="mt-1.5 text-[11px] font-extrabold uppercase tracking-[.12em] text-[#89839A]">Next event</p></div>
+          </div>
+        </div>
+      </div>
+
+      {events.length === 0 ? (
+        <div className="rounded-[22px] border border-dashed border-[#DCD6EB] bg-gradient-to-br from-[#FAF9FF] to-[#F4FAF8] p-5">
+          <EmptyState icon={CalendarDays}>No upcoming events have been scheduled.</EmptyState>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {events.map((event, index) => {
+            const date = event.startDate ? new Date(event.startDate) : null;
+            const valid = date && !Number.isNaN(date.getTime());
+            const tone = eventTones[index % eventTones.length];
+            const EventIcon = tone.icon;
+            return (
+              <article key={event.id} className="group/event relative overflow-hidden rounded-[21px] border border-[#EAE7F1] bg-white p-4 transition duration-300 hover:-translate-y-0.5 hover:border-[#D8D0EF] hover:bg-[#FDFCFF] hover:shadow-[0_13px_28px_rgba(41,35,92,.07)] sm:p-5">
+                <span className={`absolute inset-y-0 left-0 w-[4px] ${tone.rail} opacity-80`} />
+                <div className="flex gap-4 pl-1">
+                  <div className={`flex w-[68px] shrink-0 flex-col items-center justify-center rounded-[18px] bg-gradient-to-br ${tone.soft} py-3 ${tone.ink} shadow-sm`}>
+                    <span className="text-[27px] font-extrabold leading-none tracking-[-.06em]">{valid ? date.getDate() : "—"}</span>
+                    <span className="mt-1.5 text-[12px] font-extrabold uppercase tracking-[.14em]">{valid ? date.toLocaleDateString("en-IN", { month: "short" }) : "Date"}</span>
+                    {valid && <span className="mt-1 text-[10px] font-bold opacity-70">{date.toLocaleDateString("en-IN", { weekday: "short" })}</span>}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <h3 className="text-[16px] font-extrabold leading-6 tracking-[-.025em] text-[#302D50] sm:text-[17px]">{event.title || "Campus event"}</h3>
+                        {event.description && <p className="mt-1.5 line-clamp-2 text-[13px] leading-5 text-[#858097]">{event.description}</p>}
+                      </div>
+                      <span className={`hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${tone.soft} ${tone.ink} sm:flex`}><EventIcon size={17}/></span>
+                    </div>
+                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-[12px] font-semibold text-[#85829A]">
+                      <span className="inline-flex items-center gap-1.5"><Clock3 size={13} className="text-[#8B7BC7]"/>{valid ? date.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }) : "Time unavailable"}</span>
+                      {event.location && <span className="inline-flex items-center gap-1.5"><MapPin size={13} className="text-[#159A91]"/><span className="line-clamp-1">{event.location}</span></span>}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+      <div className="mt-5 flex items-center justify-between gap-3 rounded-[17px] border border-[#E8E4F7] bg-gradient-to-r from-[#F5F2FF] via-[#FAF9FD] to-[#EFF8F7] px-4 py-3.5">
+        <span className="text-[12px] font-semibold text-[#77758E]">Stay ahead of important campus dates.</span>
+        <Link href="/events" className="inline-flex shrink-0 items-center gap-1 text-[12px] font-extrabold text-[#6750D8] transition hover:text-[#29235C]">View events <ChevronRight size={14}/></Link>
+      </div>
+    </Panel>
+  );
 }
 
 export default function Dashboard() {
@@ -540,7 +624,7 @@ export default function Dashboard() {
 
     <AnalyticsCharts departments={departments} admissions={admissions}/>
     <section className="grid grid-cols-1 items-start gap-6 2xl:grid-cols-[1.2fr_.8fr]"><div className="space-y-4"><div className="flex flex-wrap items-center justify-between gap-4"><div><Eyebrow>Student records</Eyebrow><h2 className="text-[20px] font-bold tracking-[-.04em] text-[#29264B]">Recently enrolled</h2></div><div className="relative"><Search size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#A69CA9]"/><input value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="Search students" className="w-[180px] rounded-xl border border-[#E7E5F1] bg-white py-2.5 pl-8 pr-3 text-[13px] outline-none transition placeholder:text-[#B1A9B3] focus:border-[#BCA9CA] sm:w-[220px]"/></div></div><StudentsPanel students={filteredStudents}/></div><TasksPanel tasks={tasks}/></section>
-    <section className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-[1.05fr_.95fr]"><EventsPanel events={events}/><Panel className="p-6 sm:p-7"><PanelTitle eyebrow="Your workspace" title="Quick access" subtitle="Go straight to the areas you use most"/><div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{QUICK_LINKS.map((item) => { const Icon = item.icon; const tones = { purple: "bg-[#EFECFF] text-[#6750D8]", gold: "bg-[#FBF4E7] text-[#A77A37]", blue: "bg-[#EDF4F7] text-[#568CA2]", green: "bg-[#EEF5EF] text-[#659276]" }; return <Link key={item.title} href={item.href} className="group flex min-h-[118px] items-center gap-4 rounded-[22px] border border-[#E7E5F1] bg-white p-5 shadow-[0_8px_24px_rgba(41,35,92,.035)] transition duration-300 hover:-translate-y-1 hover:border-[#C9C2F4] hover:bg-[#FAF9FF] hover:shadow-[0_16px_34px_rgba(41,35,92,.09)]"><span className={`flex h-16 w-16 shrink-0 items-center justify-center rounded-[20px] ${tones[item.tone]}`}><Icon size={25} strokeWidth={2.2}/></span><span className="min-w-0 flex-1"><span className="block text-[16px] font-bold text-[#302D50]">{item.title}</span><span className="mt-1.5 block text-[14px] leading-5 text-[#77758E]">{item.detail}</span></span><ChevronRight size={14} className="text-[#B4AAB8] transition group-hover:translate-x-0.5 group-hover:text-[#6750D8]"/></Link>; })}</div><div className="mt-6 flex items-start gap-4 rounded-[22px] border border-[#E9E6F7] bg-gradient-to-r from-[#F4F1FF] via-[#F7F7FC] to-[#EFF8F7] p-5"><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-[#6750D8]"><Activity size={15}/></span><div><p className="text-[13px] font-bold text-[#514457]">Dashboard data connection</p><p className="mt-1 text-[14px] leading-4 text-[#958B99]">{lastUpdated ? `Your dashboard was refreshed at ${lastUpdated.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}. Figures are retrieved from the SIS database.` : "Dashboard figures will appear here once the database responds."}</p></div></div></Panel></section>
+    <section className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-[1.05fr_.95fr]"><EventsPanel events={events}/><Panel className="relative overflow-hidden p-6 sm:p-7"><div className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-[#F0ECFF] opacity-70 blur-3xl"/><div className="relative"><div className="mb-5 flex items-start justify-between gap-3"><div><Eyebrow>Your workspace</Eyebrow><h3 className="mt-1 text-[21px] font-extrabold tracking-[-.045em] text-[#29264B]">Quick access</h3><p className="mt-1 text-[13px] text-[#89839A]">Your most-used administration areas, one click away.</p></div><span className="shrink-0 rounded-full border border-[#EAE5F5] bg-[#F8F6FC] px-3 py-1.5 text-[11px] font-extrabold tracking-wide text-[#7966A5]">04 SHORTCUTS</span></div><div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{QUICK_LINKS.map((item, index) => { const Icon = item.icon; const tones = { purple: { shell: "bg-[#F0EDFF]", icon: "text-[#6955CE]", line: "group-hover:bg-[#6955CE]" }, gold: { shell: "bg-[#FBF3E5]", icon: "text-[#B4863D]", line: "group-hover:bg-[#B4863D]" }, blue: { shell: "bg-[#EDF5F8]", icon: "text-[#548DA4]", line: "group-hover:bg-[#548DA4]" }, green: { shell: "bg-[#EEF5EF]", icon: "text-[#659276]", line: "group-hover:bg-[#659276]" } }; const tone = tones[item.tone] || tones.purple; return <Link key={item.title} href={item.href} className="group relative flex min-h-[126px] items-center gap-4 overflow-hidden rounded-[21px] border border-[#EAE7F0] bg-white p-4 transition duration-300 hover:-translate-y-0.5 hover:border-[#D2C9E8] hover:shadow-[0_14px_30px_rgba(41,35,92,.08)] sm:p-5"><span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-[16px] ${tone.shell} ${tone.icon}`}><Icon size={21} strokeWidth={2.1}/></span><span className="min-w-0 flex-1"><span className="mb-1 block text-[10px] font-extrabold tracking-[.16em] text-[#B2AABD]">0{index + 1}</span><span className="block text-[14px] font-extrabold text-[#302D50] transition group-hover:text-[#6750B5]">{item.title}</span><span className="mt-1 block text-[12px] leading-[1.45] text-[#89839A]">{item.detail}</span></span><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F7F6FA] text-[#A59CAD] transition group-hover:bg-[#F0EDFF] group-hover:text-[#6750CE]"><ArrowUpRight size={14}/></span><span className={`absolute bottom-0 left-5 right-5 h-[2px] origin-left scale-x-0 rounded-full bg-[#6955CE] transition-transform duration-300 group-hover:scale-x-100 ${tone.line}`}/></Link>; })}</div><div className="mt-5 flex items-start gap-3 rounded-[18px] border border-[#EAE7F3] bg-[#F8F7FC] p-4"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#6D5BC1] shadow-sm"><Activity size={15}/></span><div className="min-w-0"><p className="text-[12px] font-extrabold text-[#514457]">Dashboard data connection</p><p className="mt-1 text-[11px] leading-[1.6] text-[#91899A]">{lastUpdated ? `Last refreshed at ${lastUpdated.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" })}. Figures are retrieved from the SIS database.` : "Dashboard figures will appear here once the database responds."}</p></div><span className="ml-auto mt-1 flex shrink-0 items-center gap-1.5 text-[10px] font-bold text-[#659276]"><span className="h-1.5 w-1.5 rounded-full bg-[#79AD8A]"/>LIVE</span></div></div></Panel></section>
 
     <footer className="flex flex-col justify-between gap-2 border-t border-[#E8E1DC] pt-4 text-[14px] text-[#85829A] sm:flex-row"><span>PI-NC Student Information System</span><span>Academic administration workspace · {new Date().getFullYear()}</span></footer>
   </div></main>;
