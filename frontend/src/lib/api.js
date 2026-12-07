@@ -46,3 +46,38 @@ export async function createProgram(programData) {
 export async function getDepartments() {
   return apiRequest("/departments");
 }
+
+// Students
+
+export async function getStudents(params = {}) {
+  const query = new URLSearchParams();
+
+  if (params.search) {
+    query.set("search", params.search);
+  }
+
+  if (params.status && params.status !== "All") {
+    query.set("status", params.status.toLowerCase());
+  }
+
+  if (params.programId) {
+    query.set("programId", params.programId);
+  }
+
+  const queryString = query.toString();
+
+  return apiRequest(
+    `/students${queryString ? `?${queryString}` : ""}`
+  );
+}
+
+export async function getStudentById(id) {
+  return apiRequest(`/students/${id}`);
+}
+
+export async function createStudent(studentData) {
+  return apiRequest("/students", {
+    method: "POST",
+    body: JSON.stringify(studentData),
+  });
+}

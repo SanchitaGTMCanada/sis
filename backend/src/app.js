@@ -8,6 +8,7 @@ const cookieParser = require("cookie-parser");
 const departmentRoutes = require("./routes/departmentRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
 const programRoutes = require("./routes/programRoutes");
+const studentRoutes = require("./routes/studentRoutes");
 
 const app = express();
 
@@ -31,6 +32,7 @@ app.use(cookieParser());
 app.use("/api/departments", departmentRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/programs", programRoutes);
+app.use("/api/students", studentRoutes);
 
 // API health check
 app.get("/api/health", (req, res) => {

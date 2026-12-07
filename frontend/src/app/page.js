@@ -60,10 +60,61 @@ function PanelTitle({ eyebrow, title, subtitle, href, action = "View all" }) {
 function EmptyState({ icon: Icon = Activity, children }) {
   return <div className="flex min-h-[140px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#E8E1E9] bg-[#FCFAFC] px-5 text-center"><span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#F1EBF5] text-[#76568F]"><Icon size={18}/></span><p className="text-[14px] text-[#77758E]">{children}</p></div>;
 }
+
 function MetricCard({ item, loading }) {
   const Icon = item.icon;
-  return <article className="group relative isolate overflow-hidden rounded-[26px] border border-[#E7E5F2] bg-gradient-to-br from-white via-white to-[#F7F5FF] p-6 shadow-[0_14px_34px_rgba(41,35,92,.055)] transition duration-300 hover:-translate-y-1 hover:border-[#D9CDE0] hover:shadow-[0_18px_36px_rgba(40,10,71,.09)]"><div className="absolute -right-9 -top-10 h-28 w-28 rounded-full opacity-70 transition duration-500 group-hover:scale-125" style={{ background: item.glow }}/><div className="relative flex items-start justify-between"><div><p className="text-[13px] font-extrabold uppercase tracking-[.15em] text-[#77758E]">{item.label}</p>{loading ? <div className="mt-4 h-9 w-20 animate-pulse rounded-lg bg-[#F0ECF1]"/> : <p className="mt-3 text-[42px] font-extrabold leading-none tracking-[-.07em] text-[#29264B]">{Number(item.value || 0).toLocaleString("en-IN")}</p>}</div><span className="flex h-14 w-14 items-center justify-center rounded-[19px] shadow-[0_8px_18px_rgba(35,31,83,.08)]" style={{ background: item.soft, color: item.color }}><Icon size={24} strokeWidth={2.2}/></span></div><div className="relative mt-5 flex items-center justify-between border-t border-[#F1EDE9] pt-3"><span className="text-[13px] text-[#77758E]">{item.caption}</span><span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#F7F3F8] text-[#806493]"><ArrowUpRight size={12}/></span></div><span className="absolute bottom-0 left-0 h-[3px] w-0 transition-all duration-500 group-hover:w-full" style={{ background: item.color }}/></article>;
+
+  return (
+    <Link
+      href={item.href}
+      className="group relative isolate block overflow-hidden rounded-[26px] border border-[#E7E5F2] bg-gradient-to-br from-white via-white to-[#F7F5FF] p-6 shadow-[0_14px_34px_rgba(41,35,92,.055)] transition duration-300 hover:-translate-y-1 hover:border-[#D9CDE0] hover:shadow-[0_18px_36px_rgba(40,10,71,.09)] focus:outline-none focus:ring-2 focus:ring-[#6750D8] focus:ring-offset-2"
+    >
+      <div
+        className="absolute -right-9 -top-10 h-28 w-28 rounded-full opacity-70 transition duration-500 group-hover:scale-125"
+        style={{ background: item.glow }}
+      />
+
+      <div className="relative flex items-start justify-between">
+        <div>
+          <p className="text-[13px] font-extrabold uppercase tracking-[.15em] text-[#77758E]">
+            {item.label}
+          </p>
+
+          {loading ? (
+            <div className="mt-4 h-9 w-20 animate-pulse rounded-lg bg-[#F0ECF1]" />
+          ) : (
+            <p className="mt-3 text-[42px] font-extrabold leading-none tracking-[-.07em] text-[#29264B]">
+              {Number(item.value || 0).toLocaleString("en-IN")}
+            </p>
+          )}
+        </div>
+
+        <span
+          className="flex h-14 w-14 items-center justify-center rounded-[19px] shadow-[0_8px_18px_rgba(35,31,83,.08)]"
+          style={{ background: item.soft, color: item.color }}
+        >
+          <Icon size={24} strokeWidth={2.2} />
+        </span>
+      </div>
+
+      <div className="relative mt-5 flex items-center justify-between border-t border-[#F1EDE9] pt-3">
+        <span className="text-[13px] text-[#77758E]">
+          {item.caption}
+        </span>
+
+        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#F7F3F8] text-[#806493] transition group-hover:bg-[#6750D8] group-hover:text-white">
+          <ArrowUpRight size={12} />
+        </span>
+      </div>
+
+      <span
+        className="absolute bottom-0 left-0 h-[3px] w-0 transition-all duration-500 group-hover:w-full"
+        style={{ background: item.color }}
+      />
+    </Link>
+  );
 }
+
 function AnalyticsCharts({ departments, admissions }) {
   const departmentTotal = departments.reduce(
     (sum, item) => sum + Number(item.studentCount || 0),
@@ -134,10 +185,11 @@ function AnalyticsCharts({ departments, admissions }) {
                   const height = count === 0 ? 3 : Math.max(9, (count / maxDepartment) * 100);
                   const color = COLORS[index % COLORS.length];
                   return (
-                    <div
+                    <Link
                       key={item.id || item.name}
-                      className="group flex h-full min-w-0 flex-col items-center justify-end"
-                      title={`${item.name}: ${count} students`}
+                      href={`/students?departmentId=${item.id}`}
+                      className="group flex h-full min-w-0 flex-col items-center justify-end rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6750D8]"
+                      title={`View ${item.name} students`}
                     >
                       <span className="mb-3 rounded-full border border-[#E9E5F2] bg-white px-3 py-1 text-[15px] font-extrabold tabular-nums text-[#393454] shadow-sm transition group-hover:-translate-y-1">
                         {count.toLocaleString("en-IN")}
@@ -162,7 +214,7 @@ function AnalyticsCharts({ departments, admissions }) {
                           ? `${Math.round((count / departmentTotal) * 100)}% of students`
                           : "No enrolments"}
                       </span>
-                    </div>
+                    </Link>
                   );
                 })}
               </div>
@@ -234,9 +286,10 @@ function AnalyticsCharts({ departments, admissions }) {
 
           <div className="space-y-3">
             {segments.map((item) => (
-              <div
+              <Link
                 key={item.key}
-                className="rounded-[17px] border border-[#EEEAF4] bg-white p-3.5 transition hover:border-[#DCD5EE] hover:bg-[#FCFBFF]"
+                href={`/admissions?status=${item.key.toLowerCase()}`}
+                className="block rounded-[17px] border border-[#EEEAF4] bg-white p-3.5 transition hover:border-[#DCD5EE] hover:bg-[#FCFBFF] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6750D8]"
               >
                 <div className="mb-2 flex items-center justify-between gap-3">
                   <span className="flex min-w-0 items-center gap-2.5 text-[13px] font-bold text-[#57526B] sm:text-[14px]">
@@ -259,7 +312,7 @@ function AnalyticsCharts({ departments, admissions }) {
                 <p className="mt-1.5 text-right text-[10px] font-semibold tabular-nums text-[#9690A3]">
                   {item.percentage.toFixed(1)}%
                 </p>
-              </div>
+              </Link>
             ))}
           </div>
         </div>
@@ -596,14 +649,62 @@ export default function Dashboard() {
   }, []);
   useEffect(() => { loadDashboard(); }, [loadDashboard]);
 
-  const stats = dashboardData?.statistics || {};
-  const metrics = useMemo(() => [
-    { label: "Total students", value: stats.totalStudents, caption: "Registered profiles", icon: Users, color: "#76549A", soft: "#F1EBF6", glow: "#F0E9F5" },
-    { label: "Active students", value: stats.activeStudents, caption: "Currently enrolled", icon: UserCheck, color: "#659276", soft: "#EEF5EF", glow: "#E9F2EB" },
-    { label: "Inactive students", value: stats.inactiveStudents, caption: "Inactive profiles", icon: UserRound, color: "#B27A49", soft: "#F8F0E8", glow: "#F6EDE3" },
-    { label: "Academic programs", value: stats.totalPrograms, caption: "Programs offered", icon: BookOpen, color: "#568CA2", soft: "#EDF4F7", glow: "#EAF2F5" },
-    { label: "Departments", value: stats.totalDepartments, caption: "Academic departments", icon: Building2, color: "#B16E7A", soft: "#F8EEF0", glow: "#F6EAED" },
-  ], [stats]);
+ 
+const stats = dashboardData?.statistics || {};
+
+const metrics = useMemo(() => [
+  {
+    label: "Total students",
+    value: stats.totalStudents,
+    caption: "Registered profiles",
+    icon: Users,
+    color: "#76549A",
+    soft: "#F1EBF6",
+    glow: "#F0E9F5",
+    href: "/students",
+  },
+  {
+    label: "Active students",
+    value: stats.activeStudents,
+    caption: "Currently enrolled",
+    icon: UserCheck,
+    color: "#659276",
+    soft: "#EEF5EF",
+    glow: "#E9F2EB",
+    href: "/students?status=active",
+  },
+  {
+    label: "Inactive students",
+    value: stats.inactiveStudents,
+    caption: "Inactive profiles",
+    icon: UserRound,
+    color: "#B27A49",
+    soft: "#F8F0E8",
+    glow: "#F6EDE3",
+    href: "/students?status=inactive",
+  },
+  {
+    label: "Academic programs",
+    value: stats.totalPrograms,
+    caption: "Programs offered",
+    icon: BookOpen,
+    color: "#568CA2",
+    soft: "#EDF4F7",
+    glow: "#EAF2F5",
+    href: "/programs",
+  },
+  {
+    label: "Departments",
+    value: stats.totalDepartments,
+    caption: "Academic departments",
+    icon: Building2,
+    color: "#B16E7A",
+    soft: "#F8EEF0",
+    glow: "#F6EAED",
+    href: "/departments",
+  },
+], [stats]);
+
   const term = dashboardData?.activeAcademicTerm;
   const departments = dashboardData?.departmentDistribution || [];
   const students = dashboardData?.recentStudents || [];
