@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 import { useParams } from "next/navigation";
+import { getStudentById, apiRequest } from "@/lib/api";
 
 import {
 
@@ -65,277 +66,44 @@ import {
 
 /* --------------------------------------------------
 
-   STUDENT MOCK DATA
+   STUDENT PROFILE HELPERS
 
 -------------------------------------------------- */
 
-const students = [
-
-  {
-
-    id: "PINC-2026-001",
-
-    name: "John Anderson",
-
-    email: "john.anderson@example.com",
-
-    phone: "+1 867 555 0101",
-
-    status: "Active",
-
-    program: "Business Administration",
-
-    year: "Year 1",
-
-    academicYear: "2026–2027",
-
-    dateOfBirth: "2005-03-15",
-
-    gender: "Male",
-
-    nationality: "Canadian",
-
-    address: "Yellowknife, Northwest Territories, Canada",
-
-    enrollmentDate: "05 September 2026",
-
-    studentType: "Full-time",
-
-    campus: "Northern Campus",
-
-    emergencyName: "Robert Anderson",
-
-    emergencyRelation: "Father",
-
-    emergencyPhone: "+1 867 555 0102",
-
-    previousEducation: "Northern High School",
-
-    previousQualification: "High School Diploma",
-
-  },
-
-  {
-
-    id: "PINC-2026-002",
-
-    name: "Sarah Mitchell",
-
-    email: "sarah.mitchell@example.com",
-
-    phone: "+1 867 555 0103",
-
-    status: "Active",
-
-    program: "Information Technology",
-
-    year: "Year 2",
-
-    academicYear: "2026–2027",
-
-    dateOfBirth: "2004-07-22",
-
-    gender: "Female",
-
-    nationality: "Canadian",
-
-    address: "Yellowknife, Northwest Territories, Canada",
-
-    enrollmentDate: "04 September 2025",
-
-    studentType: "Full-time",
-
-    campus: "Northern Campus",
-
-    emergencyName: "James Mitchell",
-
-    emergencyRelation: "Father",
-
-    emergencyPhone: "+1 867 555 0104",
-
-    previousEducation: "Yellowknife Secondary School",
-
-    previousQualification: "High School Diploma",
-
-  },
-
-  {
-
-    id: "PINC-2026-003",
-
-    name: "Michael Brown",
-
-    email: "michael.brown@example.com",
-
-    phone: "+1 867 555 0105",
-
-    status: "Pending",
-
-    program: "Construction Management",
-
-    year: "Year 1",
-
-    academicYear: "2026–2027",
-
-    dateOfBirth: "2005-01-10",
-
-    gender: "Male",
-
-    nationality: "Canadian",
-
-    address: "Inuvik, Northwest Territories, Canada",
-
-    enrollmentDate: "Pending",
-
-    studentType: "Full-time",
-
-    campus: "Northern Campus",
-
-    emergencyName: "Linda Brown",
-
-    emergencyRelation: "Mother",
-
-    emergencyPhone: "+1 867 555 0106",
-
-    previousEducation: "Inuvik Regional School",
-
-    previousQualification: "High School Diploma",
-
-  },
-
-  {
-
-    id: "PINC-2026-004",
-
-    name: "Emily Wilson",
-
-    email: "emily.wilson@example.com",
-
-    phone: "+1 867 555 0107",
-
-    status: "Active",
-
-    program: "Business Administration",
-
-    year: "Year 3",
-
-    academicYear: "2026–2027",
-
-    dateOfBirth: "2003-11-18",
-
-    gender: "Female",
-
-    nationality: "Canadian",
-
-    address: "Hay River, Northwest Territories, Canada",
-
-    enrollmentDate: "06 September 2024",
-
-    studentType: "Full-time",
-
-    campus: "Northern Campus",
-
-    emergencyName: "David Wilson",
-
-    emergencyRelation: "Father",
-
-    emergencyPhone: "+1 867 555 0108",
-
-    previousEducation: "Hay River Secondary School",
-
-    previousQualification: "High School Diploma",
-
-  },
-
-  {
-
-    id: "PINC-2026-005",
-
-    name: "David Thompson",
-
-    email: "david.thompson@example.com",
-
-    phone: "+1 867 555 0109",
-
-    status: "Inactive",
-
-    program: "Information Technology",
-
-    year: "Year 2",
-
-    academicYear: "2026–2027",
-
-    dateOfBirth: "2004-04-08",
-
-    gender: "Male",
-
-    nationality: "Canadian",
-
-    address: "Fort Smith, Northwest Territories, Canada",
-
-    enrollmentDate: "05 September 2025",
-
-    studentType: "Full-time",
-
-    campus: "Northern Campus",
-
-    emergencyName: "Mary Thompson",
-
-    emergencyRelation: "Mother",
-
-    emergencyPhone: "+1 867 555 0110",
-
-    previousEducation: "Fort Smith Secondary School",
-
-    previousQualification: "High School Diploma",
-
-  },
-
-  {
-
-    id: "PINC-2026-006",
-
-    name: "Olivia Martin",
-
-    email: "olivia.martin@example.com",
-
-    phone: "+1 867 555 0111",
-
-    status: "Active",
-
-    program: "Healthcare Administration",
-
-    year: "Year 1",
-
-    academicYear: "2026–2027",
-
-    dateOfBirth: "2005-08-29",
-
-    gender: "Female",
-
-    nationality: "Canadian",
-
-    address: "Yellowknife, Northwest Territories, Canada",
-
-    enrollmentDate: "05 September 2026",
-
-    studentType: "Full-time",
-
-    campus: "Northern Campus",
-
-    emergencyName: "Peter Martin",
-
-    emergencyRelation: "Father",
-
-    emergencyPhone: "+1 867 555 0112",
-
-    previousEducation: "Northern High School",
-
-    previousQualification: "High School Diploma",
-
-  },
-
-];
+function formatStudentRecord(record) {
+  const firstName = record.firstName || "";
+  const lastName = record.lastName || "";
+  const admissionDate = record.admissionDate
+    ? new Date(record.admissionDate).toISOString().slice(0, 10)
+    : "";
+
+  return {
+    ...record,
+    id: record.id,
+    studentNumber: record.studentNumber || "",
+    name: `${firstName} ${lastName}`.trim() || "Unnamed Student",
+    email: record.email || "",
+    phone: record.phone || "",
+    status: record.isActive ? "Active" : "Inactive",
+    program: record.program?.name || "Not assigned",
+    dateOfBirth: record.dateOfBirth
+      ? new Date(record.dateOfBirth).toISOString().slice(0, 10)
+      : "",
+    gender: record.gender || "",
+    nationality: record.nationality || "",
+    address: record.address || "",
+    enrollmentDate: admissionDate,
+    academicYear: "Not provided",
+    year: "Not provided",
+    studentType: "Not provided",
+    campus: "Not provided",
+    emergencyName: "",
+    emergencyRelation: "",
+    emergencyPhone: "",
+    previousEducation: "",
+    previousQualification: "",
+  };
+}
 
 const statusStyles = {
 
@@ -1944,45 +1712,93 @@ function StudentDocuments({ studentId }) {
 -------------------------------------------------- */
 
 export default function StudentProfilePage() {
-
   const params = useParams();
-
   const studentId = params.id;
 
-  const initialStudent = students.find(
-
-    (item) => item.id === studentId
-
-  );
-
-  const [student, setStudent] = useState(initialStudent);
-
+  const [student, setStudent] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [pageError, setPageError] = useState("");
   const [editOpen, setEditOpen] = useState(false);
-
   const [savedMessage, setSavedMessage] = useState(false);
 
-  const handleSave = (updatedStudent) => {
+  useEffect(() => {
+    let isMounted = true;
 
-    setStudent(updatedStudent);
+    const loadStudent = async () => {
+      try {
+        setLoading(true);
+        setPageError("");
+        const response = await getStudentById(studentId);
 
-    setEditOpen(false);
+        if (isMounted) {
+          setStudent(response.data ? formatStudentRecord(response.data) : null);
+        }
+      } catch (error) {
+        console.error("Failed to load student profile:", error);
+        if (isMounted) {
+          setPageError(error.message || "Unable to load student details.");
+          setStudent(null);
+        }
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
 
-    setSavedMessage(true);
+    if (studentId) loadStudent();
+    else setLoading(false);
 
-    window.setTimeout(() => {
+    return () => {
+      isMounted = false;
+    };
+  }, [studentId]);
 
-      setSavedMessage(false);
+  const handleSave = async (updatedStudent) => {
+    try {
+      const nameParts = updatedStudent.name.trim().split(/\s+/);
+      const firstName = nameParts.shift() || "";
+      const lastName = nameParts.join(" ");
 
-    }, 3500);
+      const payload = {
+        firstName,
+        lastName,
+        email: updatedStudent.email,
+        phone: updatedStudent.phone,
+        dateOfBirth: updatedStudent.dateOfBirth || null,
+        gender: updatedStudent.gender || "",
+        address: updatedStudent.address || "",
+        admissionDate: updatedStudent.enrollmentDate || null,
+        isActive: updatedStudent.status === "Active",
+      };
 
+      const response = await apiRequest(`/students/${studentId}`, {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      });
+
+      setStudent(formatStudentRecord(response.data));
+      setEditOpen(false);
+      setSavedMessage(true);
+      window.setTimeout(() => setSavedMessage(false), 3500);
+    } catch (error) {
+      console.error("Failed to update student:", error);
+      window.alert(error.message || "Unable to update student profile.");
+    }
   };
+
+  if (loading) {
+    return (
+      <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
+        <div className="flex min-h-[60vh] items-center justify-center text-sm font-medium text-[#89818E]">
+          Loading student profile...
+        </div>
+      </div>
+    );
+  }
 
   if (!student) {
 
     return (
-
-     <>
-
+      <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
         <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
 
           <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-[#280A47]/5 text-[#280A47]">
@@ -1999,7 +1815,7 @@ export default function StudentProfilePage() {
 
           <p className="mt-2 text-base text-[#89818E]">
 
-            The student record you're looking for doesn't exist.
+            {pageError || "The student record you're looking for doesn't exist."}
 
           </p>
 
@@ -2016,7 +1832,7 @@ export default function StudentProfilePage() {
           </Link>
 
         </div>
-      </>
+      </div>
     );
 
   }
@@ -2030,10 +1846,7 @@ export default function StudentProfilePage() {
     .join("");
 
   return (
-
-   
-
-          <>
+    <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
       <div className="space-y-6">
 
         {/* Breadcrumb */}
@@ -2138,7 +1951,7 @@ export default function StudentProfilePage() {
 
                 <p className="mt-2 text-sm text-[#89818E]">
 
-                  Student ID: {student.id}
+                  Student ID: {student.studentNumber || student.id}
 
                 </p>
 
@@ -2184,7 +1997,7 @@ export default function StudentProfilePage() {
 
               <p className="mt-1 text-sm font-bold text-[#39313F]">
 
-                {student.id}
+                {student.studentNumber || student.id}
 
               </p>
 
@@ -2558,13 +2371,11 @@ export default function StudentProfilePage() {
 
           <p className="text-sm leading-5 text-[#89818E]">
 
-            Student profile changes and document uploads are
+            Student profile information is loaded from the
 
-            currently handled in frontend state. Backend
+            institutional database. Document uploads are currently
 
-            integration and permanent file storage will be
-
-            implemented separately.
+            held temporarily in this browser session.
 
           </p>
 
@@ -2587,9 +2398,7 @@ export default function StudentProfilePage() {
         />
 
       )}
-
-   
- </>
+    </div>
   );
  
 

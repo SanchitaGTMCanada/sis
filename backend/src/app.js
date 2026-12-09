@@ -9,6 +9,8 @@ const departmentRoutes = require("./routes/departmentRoutes");
 const dashboardRoutes = require("./routes/dashboardRoutes");
 const programRoutes = require("./routes/programRoutes");
 const studentRoutes = require("./routes/studentRoutes");
+const taskRoutes = require("./routes/taskRoutes");
+const eventRoutes = require("./routes/eventRoutes");
 
 const app = express();
 
@@ -33,6 +35,8 @@ app.use("/api/departments", departmentRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/programs", programRoutes);
 app.use("/api/students", studentRoutes);
+app.use("/api/tasks", taskRoutes);
+app.use("/api/events", eventRoutes);
 
 // API health check
 app.get("/api/health", (req, res) => {

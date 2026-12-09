@@ -17,6 +17,7 @@ import {
   FileText,
   BarChart3,
   Settings,
+  Building2,
   X,
   ChevronRight,
   ChevronDown,
@@ -37,15 +38,19 @@ const workspaceItems = [
     label: "Admissions",
     icon: ClipboardList,
     href: "/admissions",
-    count: 24,
   },
 ];
 
-const lmsItems = [
+const academicItems = [
   {
-    label: "Programs & Courses",
+    label: "Programs",
     icon: BookOpen,
     href: "/programs",
+  },
+  {
+    label: "Departments",
+    icon: Building2,
+    href: "/departments",
   },
   {
     label: "Course Registration",
@@ -61,14 +66,6 @@ const lmsItems = [
     label: "Academic Records",
     icon: FileText,
     href: "/academic-records",
-  },
-  {
-    label: "Graduation",
-    icon: GraduationCap,
-  },
-  {
-    label: "Practicum",
-    icon: Users,
   },
 ];
 
@@ -104,7 +101,7 @@ export default function Sidebar({
   const pathname = usePathname();
 
   const [mounted, setMounted] = useState(false);
-  const [lmsOpen, setLmsOpen] = useState(false);
+  const [academicOpen, setAcademicOpen] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -124,10 +121,10 @@ export default function Sidebar({
     );
   };
 
-  // Check if an LMS route is active
-  const isLmsActive =
+  // Check whether an academic route is active
+  const isAcademicActive =
     mounted &&
-    lmsItems.some((item) => {
+    academicItems.some((item) => {
       if (!item.href) return false;
 
       return (
@@ -136,12 +133,12 @@ export default function Sidebar({
       );
     });
 
-  // Automatically expand LMS on its pages
+  // Automatically expand Academic Management on its pages
   useEffect(() => {
-    if (isLmsActive) {
-      setLmsOpen(true);
+    if (isAcademicActive) {
+      setAcademicOpen(true);
     }
-  }, [isLmsActive]);
+  }, [isAcademicActive]);
 
   // Reusable navigation item
   const renderNavigationItem = (item) => {
@@ -224,8 +221,8 @@ export default function Sidebar({
     );
   };
 
-  // LMS submenu item
-  const renderLmsItem = (item) => {
+  // Academic submenu item
+  const renderAcademicItem = (item) => {
     const Icon = item.icon;
     const active = isActive(item);
 
@@ -240,8 +237,14 @@ export default function Sidebar({
       }
     `;
 
-    const content = (
-      <>
+    return (
+      <Link
+        key={item.label}
+        href={item.href}
+        onClick={onClose}
+        className={className}
+        aria-current={active ? "page" : undefined}
+      >
         {active && (
           <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#F0B556]" />
         )}
@@ -269,33 +272,7 @@ export default function Sidebar({
             className="shrink-0 text-[#F0B556]"
           />
         )}
-      </>
-    );
-
-    if (item.href) {
-      return (
-        <Link
-          key={item.label}
-          href={item.href}
-          onClick={onClose}
-          className={className}
-          aria-current={active ? "page" : undefined}
-        >
-          {content}
-        </Link>
-      );
-    }
-
-    return (
-      <button
-        key={item.label}
-        type="button"
-        onClick={onClose}
-        className={className}
-        title={`${item.label} - Coming soon`}
-      >
-        {content}
-      </button>
+      </Link>
     );
   };
 
@@ -367,25 +344,24 @@ export default function Sidebar({
             </div>
           </div>
 
-          {/* LMS */}
+          {/* Academic Management */}
           <div className="mb-6">
             <p className="mb-2 px-3 text-[9px] font-bold tracking-[1.7px] text-[#B8A4C8]/65">
-              LEARNING MANAGEMENT
+              ACADEMIC MANAGEMENT
             </p>
 
-            {/* LMS Dropdown */}
             <button
               type="button"
               onClick={() =>
-                setLmsOpen((previous) => !previous)
+                setAcademicOpen((previous) => !previous)
               }
-              aria-expanded={lmsOpen}
+              aria-expanded={academicOpen}
               className={`
                 group flex h-[44px] w-full items-center gap-3
                 rounded-lg px-3 text-left
                 transition-all duration-200
                 ${
-                  isLmsActive
+                  isAcademicActive
                     ? "bg-white/[0.13] text-white"
                     : "text-[#C8BBD2] hover:bg-white/[0.07] hover:text-white"
                 }
@@ -395,7 +371,7 @@ export default function Sidebar({
                 size={18}
                 strokeWidth={1.8}
                 className={
-                  isLmsActive
+                  isAcademicActive
                     ? "text-[#F0B556]"
                     : "text-[#B8A4C8] group-hover:text-white"
                 }
@@ -405,10 +381,10 @@ export default function Sidebar({
                 className="min-w-0 flex-1 truncate"
                 style={LABEL_STYLE}
               >
-                LMS Modules
+                Academic Management
               </span>
 
-              {lmsOpen ? (
+              {academicOpen ? (
                 <ChevronDown
                   size={15}
                   className="shrink-0 text-[#F0B556]"
@@ -421,12 +397,12 @@ export default function Sidebar({
               )}
             </button>
 
-            {/* LMS Dropdown Content */}
+            {/* Academic submenu */}
             <div
               className={`
                 grid transition-all duration-300 ease-in-out
                 ${
-                  lmsOpen
+                  academicOpen
                     ? "grid-rows-[1fr] opacity-100"
                     : "grid-rows-[0fr] opacity-0"
                 }
@@ -434,7 +410,7 @@ export default function Sidebar({
             >
               <div className="min-h-0 overflow-hidden">
                 <div className="ml-4 mt-2 space-y-1 border-l border-white/10 pl-2">
-                  {lmsItems.map(renderLmsItem)}
+                  {academicItems.map(renderAcademicItem)}
                 </div>
               </div>
             </div>

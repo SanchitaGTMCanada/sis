@@ -703,6 +703,7 @@ export default function DepartmentsPage() {
         </div>
       )}
 
+      
       {/* Delete Confirmation Modal */}
       {deletingDepartment && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#180829]/55 p-4 backdrop-blur-sm">

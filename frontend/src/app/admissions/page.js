@@ -135,7 +135,7 @@ export default function AdmissionsPage() {
   }, [search, statusFilter]);
 
   return (
-  <>
+    <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
       <div className="space-y-7">
 
         {/* Page heading */}
@@ -447,6 +447,6 @@ export default function AdmissionsPage() {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }

@@ -321,9 +321,9 @@ function StudentsContent() {
   };
 
   return (
-    <>
+    <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
       {/* Page heading */}
-      <section className="mb-8 flex flex-wrap items-center justify-between gap-4">
+      <section className="mb-8 flex flex-wrap items-center justify-between gap-4 ">
         <div>
           <div className="mb-2 flex items-center gap-2 text-base font-semibold uppercase tracking-wider text-[#B02D30]">
             <Users size={14} />
@@ -798,7 +798,7 @@ function StudentsContent() {
           </div>
         </div>
       )}
-    </>
+    </div>
   );
 }
 

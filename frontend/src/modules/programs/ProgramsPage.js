@@ -17,7 +17,16 @@ import {
   getPrograms,
   getDepartments,
   createProgram,
+  updateProgram,
+  deleteProgram,
 } from "@/lib/api";
+
+const EMPTY_FORM = {
+  name: "",
+  code: "",
+  durationYears: "",
+  departmentId: "",
+};
 
 export default function ProgramsPage() {
   const [programs, setPrograms] = useState([]);
@@ -25,18 +34,16 @@ export default function ProgramsPage() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
+
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
   const [search, setSearch] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [editingProgram, setEditingProgram] = useState(null);
 
-  const [form, setForm] = useState({
-    name: "",
-    code: "",
-    durationYears: "",
-    departmentId: "",
-  });
+  const [form, setForm] = useState(EMPTY_FORM);
 
   const loadData = async () => {
     try {
@@ -61,6 +68,37 @@ export default function ProgramsPage() {
     loadData();
   }, []);
 
+  const openAddForm = () => {
+    setError("");
+    setSuccess("");
+    setEditingProgram(null);
+    setForm(EMPTY_FORM);
+    setShowForm(true);
+  };
+
+  const openEditForm = (program) => {
+    setError("");
+    setSuccess("");
+    setEditingProgram(program);
+
+    setForm({
+      name: program.name || "",
+      code: program.code || "",
+      durationYears: String(program.durationYears || ""),
+      departmentId: String(program.departmentId || ""),
+    });
+
+    setShowForm(true);
+  };
+
+  const closeForm = () => {
+    if (saving) return;
+
+    setShowForm(false);
+    setEditingProgram(null);
+    setForm(EMPTY_FORM);
+  };
+
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -78,29 +116,65 @@ export default function ProgramsPage() {
       setError("");
       setSuccess("");
 
-      await createProgram({
+      const programData = {
         name: form.name.trim(),
         code: form.code.trim().toUpperCase(),
         durationYears: Number(form.durationYears),
         departmentId: Number(form.departmentId),
-      });
+      };
 
-      setSuccess("Program created successfully.");
-
-      setForm({
-        name: "",
-        code: "",
-        durationYears: "",
-        departmentId: "",
-      });
+      if (editingProgram) {
+        await updateProgram(editingProgram.id, programData);
+        setSuccess("Program updated successfully.");
+      } else {
+        await createProgram(programData);
+        setSuccess("Program created successfully.");
+      }
 
       setShowForm(false);
+      setEditingProgram(null);
+      setForm(EMPTY_FORM);
 
       await loadData();
     } catch (err) {
-      setError(err.message || "Unable to create program.");
+      setError(err.message || "Unable to save program.");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDelete = async (program) => {
+    const studentCount = program._count?.students ?? 0;
+    const admissionCount = program._count?.admissions ?? 0;
+
+    if (studentCount > 0 || admissionCount > 0) {
+      setError(
+        `Cannot delete "${program.name}". It has ${studentCount} linked student(s) and ${admissionCount} linked admission(s).`
+      );
+      setSuccess("");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${program.name}" (${program.code})? This action cannot be undone.`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setDeletingId(program.id);
+      setError("");
+      setSuccess("");
+
+      const response = await deleteProgram(program.id);
+
+      setSuccess(response.message || "Program deleted successfully.");
+
+      await loadData();
+    } catch (err) {
+      setError(err.message || "Unable to delete program.");
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -108,8 +182,8 @@ export default function ProgramsPage() {
     const searchText = search.toLowerCase();
 
     return (
-      program.name.toLowerCase().includes(searchText) ||
-      program.code.toLowerCase().includes(searchText) ||
+      program.name?.toLowerCase().includes(searchText) ||
+      program.code?.toLowerCase().includes(searchText) ||
       program.department?.name?.toLowerCase().includes(searchText)
     );
   });
@@ -135,11 +209,8 @@ export default function ProgramsPage() {
         </div>
 
         <button
-          onClick={() => {
-            setError("");
-            setSuccess("");
-            setShowForm(true);
-          }}
+          type="button"
+          onClick={openAddForm}
           className="flex items-center justify-center gap-2 rounded-xl bg-[#280A47] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#3B1462]"
         >
           <Plus size={18} />
@@ -149,15 +220,33 @@ export default function ProgramsPage() {
 
       {/* Notifications */}
       {error && (
-        <div className="mb-5 flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
-          <AlertCircle size={18} />
-          {error}
+        <div className="mb-5 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+          <AlertCircle size={18} className="mt-0.5 shrink-0" />
+          <span>{error}</span>
+
+          <button
+            type="button"
+            onClick={() => setError("")}
+            className="ml-auto text-red-500 hover:text-red-700"
+            aria-label="Dismiss error"
+          >
+            <X size={17} />
+          </button>
         </div>
       )}
 
       {success && (
-        <div className="mb-5 rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700">
-          {success}
+        <div className="mb-5 flex items-center justify-between rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-700">
+          <span>{success}</span>
+
+          <button
+            type="button"
+            onClick={() => setSuccess("")}
+            className="text-green-600 hover:text-green-800"
+            aria-label="Dismiss success"
+          >
+            <X size={17} />
+          </button>
         </div>
       )}
 
@@ -209,6 +298,7 @@ export default function ProgramsPage() {
               size={18}
               className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
             />
+
             <input
               type="text"
               value={search}
@@ -227,16 +317,20 @@ export default function ProgramsPage() {
         ) : filteredPrograms.length === 0 ? (
           <div className="px-5 py-16 text-center">
             <BookOpen className="mx-auto mb-3 text-gray-300" size={38} />
+
             <h3 className="font-semibold text-gray-700">
               No programs found
             </h3>
+
             <p className="mt-1 text-sm text-gray-400">
-              Add your first academic program to get started.
+              {search
+                ? "Try another search term."
+                : "Add your first academic program to get started."}
             </p>
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[700px] text-left">
+            <table className="w-full min-w-[850px] text-left">
               <thead className="bg-[#FAF8FC] text-xs uppercase tracking-wider text-gray-500">
                 <tr>
                   <th className="px-6 py-4 font-semibold">Program</th>
@@ -244,6 +338,7 @@ export default function ProgramsPage() {
                   <th className="px-6 py-4 font-semibold">Department</th>
                   <th className="px-6 py-4 font-semibold">Duration</th>
                   <th className="px-6 py-4 font-semibold">Students</th>
+                  <th className="px-6 py-4 font-semibold">Admissions</th>
                   <th className="px-6 py-4 font-semibold">Actions</th>
                 </tr>
               </thead>
@@ -278,24 +373,33 @@ export default function ProgramsPage() {
                       {program._count?.students ?? 0}
                     </td>
 
+                    <td className="px-6 py-4 text-sm font-medium text-gray-700">
+                      {program._count?.admissions ?? 0}
+                    </td>
+
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
-                          disabled
-                          title="Edit feature coming soon"
-                          className="rounded-lg p-2 text-gray-400 opacity-50"
+                          onClick={() => openEditForm(program)}
+                          title="Edit program"
+                          className="rounded-lg p-2 text-[#280A47] transition hover:bg-[#F3ECF9]"
                         >
                           <Pencil size={16} />
                         </button>
 
                         <button
                           type="button"
-                          disabled
-                          title="Delete feature coming soon"
-                          className="rounded-lg p-2 text-gray-400 opacity-50"
+                          onClick={() => handleDelete(program)}
+                          disabled={deletingId === program.id}
+                          title="Delete program"
+                          className="rounded-lg p-2 text-red-500 transition hover:bg-red-50 disabled:opacity-50"
                         >
-                          <Trash2 size={16} />
+                          {deletingId === program.id ? (
+                            <Loader2 size={16} className="animate-spin" />
+                          ) : (
+                            <Trash2 size={16} />
+                          )}
                         </button>
                       </div>
                     </td>
@@ -311,24 +415,29 @@ export default function ProgramsPage() {
         </div>
       </div>
 
-      {/* Add Program Modal */}
+      {/* Add / Edit Program Modal */}
       {showForm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4">
+          <div className="my-auto w-full max-w-lg rounded-2xl bg-white shadow-2xl">
             <div className="flex items-center justify-between border-b border-gray-100 p-6">
               <div>
                 <h2 className="text-xl font-bold text-[#280A47]">
-                  Add New Program
+                  {editingProgram ? "Edit Program" : "Add New Program"}
                 </h2>
+
                 <p className="mt-1 text-sm text-gray-500">
-                  Enter the academic program details.
+                  {editingProgram
+                    ? "Update the academic program details."
+                    : "Enter the academic program details."}
                 </p>
               </div>
 
               <button
                 type="button"
-                onClick={() => setShowForm(false)}
-                className="rounded-lg p-2 text-gray-500 transition hover:bg-gray-100"
+                onClick={closeForm}
+                disabled={saving}
+                className="rounded-lg p-2 text-gray-500 transition hover:bg-gray-100 disabled:opacity-50"
+                aria-label="Close modal"
               >
                 <X size={20} />
               </button>
@@ -339,12 +448,14 @@ export default function ProgramsPage() {
                 <label className="mb-2 block text-sm font-medium text-gray-700">
                   Program Name *
                 </label>
+
                 <input
                   type="text"
                   name="name"
                   value={form.name}
                   onChange={handleChange}
                   placeholder="e.g. Bachelor of Computer Applications"
+                  maxLength={150}
                   required
                   className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm outline-none focus:border-[#280A47]"
                 />
@@ -354,12 +465,14 @@ export default function ProgramsPage() {
                 <label className="mb-2 block text-sm font-medium text-gray-700">
                   Program Code *
                 </label>
+
                 <input
                   type="text"
                   name="code"
                   value={form.code}
                   onChange={handleChange}
                   placeholder="e.g. BCA"
+                  maxLength={30}
                   required
                   className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm uppercase outline-none focus:border-[#280A47]"
                 />
@@ -369,6 +482,7 @@ export default function ProgramsPage() {
                 <label className="mb-2 block text-sm font-medium text-gray-700">
                   Duration (Years) *
                 </label>
+
                 <input
                   type="number"
                   name="durationYears"
@@ -386,6 +500,7 @@ export default function ProgramsPage() {
                 <label className="mb-2 block text-sm font-medium text-gray-700">
                   Department *
                 </label>
+
                 <select
                   name="departmentId"
                   value={form.departmentId}
@@ -406,8 +521,9 @@ export default function ProgramsPage() {
               <div className="flex justify-end gap-3 border-t border-gray-100 pt-5">
                 <button
                   type="button"
-                  onClick={() => setShowForm(false)}
-                  className="rounded-xl border border-gray-200 px-5 py-3 text-sm font-semibold text-gray-600 hover:bg-gray-50"
+                  onClick={closeForm}
+                  disabled={saving}
+                  className="rounded-xl border border-gray-200 px-5 py-3 text-sm font-semibold text-gray-600 hover:bg-gray-50 disabled:opacity-50"
                 >
                   Cancel
                 </button>
@@ -417,10 +533,23 @@ export default function ProgramsPage() {
                   disabled={saving || departments.length === 0}
                   className="flex items-center gap-2 rounded-xl bg-[#280A47] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#3B1462] disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  {saving && <Loader2 size={16} className="animate-spin" />}
-                  {saving ? "Saving..." : "Save Program"}
+                  {saving && (
+                    <Loader2 size={16} className="animate-spin" />
+                  )}
+
+                  {saving
+                    ? "Saving..."
+                    : editingProgram
+                      ? "Update Program"
+                      : "Save Program"}
                 </button>
               </div>
+
+              {departments.length === 0 && (
+                <p className="text-right text-xs text-red-500">
+                  Create a department before adding a program.
+                </p>
+              )}
             </form>
           </div>
         </div>
