@@ -1,4 +1,3 @@
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -19,6 +18,21 @@ enum AdmissionStatus {
   WAITLISTED
 }
 
+enum OfferResponse {
+  NOT_ISSUED
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+enum AdmissionDocumentType {
+  IDENTIFICATION
+  ACADEMIC_TRANSCRIPT
+  CERTIFICATE
+  RESUME
+  OTHER
+}
+
 enum TaskStatus {
   TODO
   IN_PROGRESS
@@ -30,6 +44,47 @@ enum TaskPriority {
   MEDIUM
   HIGH
   URGENT
+}
+
+// ==========================================
+// STUDENT FEE & PAYMENT MANAGEMENT
+// ==========================================
+
+enum FeePaymentMethod {
+  CASH
+  BANK_TRANSFER
+  CREDIT_CARD
+  DEBIT_CARD
+  ONLINE
+  OTHER
+}
+
+enum FeePaymentStatus {
+  PENDING
+  CREDITED
+  FAILED
+  REFUNDED
+}
+
+enum PracticumStatus {
+  NOT_STARTED
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  ON_HOLD
+  CANCELLED
+}
+
+enum PracticumApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum PracticumApprovalType {
+  PLACEMENT
+  HOURS
+  COMPLETION
 }
 
 // ==========================================
@@ -45,19 +100,45 @@ model Role {
 }
 
 model User {
-  id           Int      @id @default(autoincrement())
-  name         String   @db.VarChar(150)
-  email        String   @unique @db.VarChar(191)
-  password     String   @db.VarChar(255)
-  roleId       Int
-  role         Role     @relation(fields: [roleId], references: [id])
-  isActive     Boolean  @default(true)
+  id       Int     @id @default(autoincrement())
+  name     String  @db.VarChar(150)
+  email    String  @unique @db.VarChar(191)
+  password String  @db.VarChar(255)
+  roleId   Int
+  role     Role    @relation(fields: [roleId], references: [id])
+  isActive Boolean @default(true)
 
-  // Assigned tasks
-  tasks        Task[]
+  tasks Task[]
 
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ==========================================
+// STAFF MANAGEMENT
+// ==========================================
+
+model Staff {
+  id          Int      @id @default(autoincrement())
+  staffCode   String   @unique @db.VarChar(30)
+  name        String   @db.VarChar(150)
+  email       String   @unique @db.VarChar(191)
+  phone       String?  @db.VarChar(20)
+  designation String   @db.VarChar(150)
+  staffRole   String   @db.VarChar(50)
+  isActive    Boolean  @default(true)
+  joinedDate  DateTime @default(now())
+
+  departmentId Int
+  department   Department @relation(fields: [departmentId], references: [id])
+
+  // Practicum relationships
+  practicumSupervisions  PracticumPlacement[] @relation("PracticumInternalSupervisor")
+  practicumApprovals     PracticumApproval[]
+  reviewedPracticumHours PracticumHourLog[]   @relation("PracticumHoursReviewer")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 // ==========================================
@@ -65,15 +146,16 @@ model User {
 // ==========================================
 
 model Department {
-  id          Int       @id @default(autoincrement())
-  name        String    @unique @db.VarChar(150)
-  code        String    @unique @db.VarChar(20)
-  description String?   @db.Text
+  id          Int     @id @default(autoincrement())
+  name        String  @unique @db.VarChar(150)
+  code        String  @unique @db.VarChar(20)
+  description String? @db.Text
 
-  programs    Program[]
+  programs Program[]
+  staff    Staff[]
 
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 // ==========================================
@@ -81,19 +163,24 @@ model Department {
 // ==========================================
 
 model Program {
-  id            Int        @id @default(autoincrement())
-  name          String     @db.VarChar(150)
-  code          String     @unique @db.VarChar(30)
+  id            Int    @id @default(autoincrement())
+  name          String @db.VarChar(150)
+  code          String @unique @db.VarChar(30)
   durationYears Int
 
-  departmentId  Int
-  department    Department @relation(fields: [departmentId], references: [id])
+  departmentId Int
+  department   Department @relation(fields: [departmentId], references: [id])
 
-  students      Student[]
-  admissions    Admission[]
+  students   Student[]
+  admissions Admission[]
 
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
+  // Practicum relationships
+  practicumRequirements PracticumRequirement[]
+  practicumPlacements   PracticumPlacement[]
+  credentialAwards      CredentialAward[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 // ==========================================
@@ -101,24 +188,29 @@ model Program {
 // ==========================================
 
 model Student {
-  id            Int      @id @default(autoincrement())
-  studentNumber String   @unique @db.VarChar(30)
-  firstName     String   @db.VarChar(100)
-  lastName      String   @db.VarChar(100)
-  email         String   @unique @db.VarChar(191)
-  phone         String?  @db.VarChar(20)
+  id            Int       @id @default(autoincrement())
+  studentNumber String    @unique @db.VarChar(30)
+  firstName     String    @db.VarChar(100)
+  lastName      String    @db.VarChar(100)
+  email         String    @unique @db.VarChar(191)
+  phone         String?   @db.VarChar(20)
   dateOfBirth   DateTime?
-  gender        String?  @db.VarChar(30)
-  address       String?  @db.Text
-  admissionDate DateTime @default(now())
+  gender        String?   @db.VarChar(30)
+  address       String?   @db.Text
+  admissionDate DateTime  @default(now())
 
-  programId     Int
-  program       Program  @relation(fields: [programId], references: [id])
+  programId Int
+  program   Program @relation(fields: [programId], references: [id])
 
-  isActive      Boolean  @default(true)
+  // Practicum relationships
+  practicumPlacements PracticumPlacement[]
+  credentialAwards    CredentialAward[]
+  fees                StudentFee[]
 
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 // ==========================================
@@ -132,6 +224,9 @@ model AcademicTerm {
   endDate   DateTime
   isActive  Boolean  @default(false)
 
+  admissions  Admission[]
+  studentFees StudentFee[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -141,20 +236,104 @@ model AcademicTerm {
 // ==========================================
 
 model Admission {
-  id                Int             @id @default(autoincrement())
-  applicationNumber String          @unique @db.VarChar(40)
-  applicantName     String          @db.VarChar(150)
-  email             String          @db.VarChar(191)
-  phone             String?         @db.VarChar(20)
+  id                Int    @id @default(autoincrement())
+  applicationNumber String @unique @db.VarChar(40)
 
-  status            AdmissionStatus @default(PENDING)
+  // Applicant information
+  applicantName String    @db.VarChar(150)
+  email         String    @db.VarChar(191)
+  phone         String?   @db.VarChar(20)
+  dateOfBirth   DateTime?
+  gender        String?   @db.VarChar(30)
 
-  programId         Int?
-  program           Program?        @relation(fields: [programId], references: [id])
+  // Address information
+  address    String? @db.Text
+  city       String? @db.VarChar(100)
+  province   String? @db.VarChar(100)
+  postalCode String? @db.VarChar(20)
+  country    String? @db.VarChar(100)
 
-  appliedAt         DateTime        @default(now())
-  createdAt         DateTime        @default(now())
-  updatedAt         DateTime        @updatedAt
+  // Previous education
+  highestEducation    String? @db.VarChar(150)
+  previousInstitution String? @db.VarChar(200)
+  graduationYear      Int?
+
+  // Program and intake
+  programId Int?
+  program   Program? @relation(fields: [programId], references: [id])
+
+  academicTermId Int?
+  academicTerm   AcademicTerm? @relation(fields: [academicTermId], references: [id])
+
+  intakeName String? @db.VarChar(100)
+
+  // Application status
+  status AdmissionStatus @default(PENDING)
+
+  // Offer management
+  offerResponse   OfferResponse @default(NOT_ISSUED)
+  offerIssuedAt   DateTime?
+  offerExpiresAt  DateTime?
+  offerResponseAt DateTime?
+  offerNotes      String?       @db.Text
+
+  // Related records
+  documents AdmissionDocument[]
+  history   AdmissionHistory[]
+
+  appliedAt DateTime @default(now())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([email])
+  @@index([status])
+  @@index([programId])
+  @@index([academicTermId])
+}
+
+// ==========================================
+// ADMISSION DOCUMENTS
+// ==========================================
+
+model AdmissionDocument {
+  id Int @id @default(autoincrement())
+
+  admissionId Int
+  admission   Admission @relation(fields: [admissionId], references: [id], onDelete: Cascade)
+
+  documentType AdmissionDocumentType @default(OTHER)
+  originalName String                @db.VarChar(255)
+  storedName   String                @db.VarChar(255)
+  mimeType     String                @db.VarChar(100)
+  fileSize     Int
+  filePath     String                @db.VarChar(500)
+
+  uploadedAt DateTime @default(now())
+
+  @@index([admissionId])
+}
+
+// ==========================================
+// ADMISSION HISTORY
+// ==========================================
+
+model AdmissionHistory {
+  id Int @id @default(autoincrement())
+
+  admissionId Int
+  admission   Admission @relation(fields: [admissionId], references: [id], onDelete: Cascade)
+
+  previousStatus AdmissionStatus?
+  newStatus      AdmissionStatus
+
+  action    String  @db.VarChar(100)
+  note      String? @db.Text
+  changedBy String? @db.VarChar(150)
+
+  createdAt DateTime @default(now())
+
+  @@index([admissionId])
+  @@index([createdAt])
 }
 
 // ==========================================
@@ -162,20 +341,20 @@ model Admission {
 // ==========================================
 
 model Task {
-  id           Int          @id @default(autoincrement())
-  title        String       @db.VarChar(200)
-  description  String?      @db.Text
+  id          Int     @id @default(autoincrement())
+  title       String  @db.VarChar(200)
+  description String? @db.Text
 
-  status       TaskStatus   @default(TODO)
-  priority     TaskPriority @default(MEDIUM)
+  status   TaskStatus   @default(TODO)
+  priority TaskPriority @default(MEDIUM)
 
-  dueDate      DateTime?
+  dueDate DateTime?
 
   assignedToId Int?
-  assignedTo   User?        @relation(fields: [assignedToId], references: [id])
+  assignedTo   User? @relation(fields: [assignedToId], references: [id])
 
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 // ==========================================
@@ -183,13 +362,235 @@ model Task {
 // ==========================================
 
 model Event {
-  id          Int      @id @default(autoincrement())
-  title       String   @db.VarChar(200)
-  description String?  @db.Text
+  id          Int       @id @default(autoincrement())
+  title       String    @db.VarChar(200)
+  description String?   @db.Text
   startDate   DateTime
   endDate     DateTime?
-  location    String?  @db.VarChar(200)
+  location    String?   @db.VarChar(200)
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ==========================================
+// SYSTEM SETTINGS
+// ==========================================
+
+model SystemSetting {
+  id          Int     @id @default(autoincrement())
+  key         String  @unique @db.VarChar(100)
+  value       Json
+  category    String  @db.VarChar(50)
+  description String? @db.VarChar(255)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ==========================================
+// PRACTICUM REQUIREMENTS
+// ==========================================
+
+model PracticumRequirement {
+  id            Int     @id @default(autoincrement())
+  title         String  @db.VarChar(150)
+  description   String? @db.Text
+  requiredHours Decimal @db.Decimal(7, 2)
+  isRequired    Boolean @default(true)
+  isActive      Boolean @default(true)
+
+  programId Int
+  program   Program @relation(fields: [programId], references: [id])
+
+  placements PracticumPlacement[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([programId])
+}
+
+// ==========================================
+// STUDENT PRACTICUM PLACEMENTS
+// ==========================================
+
+model PracticumPlacement {
+  id Int @id @default(autoincrement())
+
+  placementName String  @db.VarChar(200)
+  organization  String  @db.VarChar(200)
+  location      String? @db.VarChar(255)
+  contactName   String? @db.VarChar(150)
+  contactEmail  String? @db.VarChar(191)
+  contactPhone  String? @db.VarChar(30)
+
+  startDate DateTime?
+  endDate   DateTime?
+
+  requiredHours  Decimal @db.Decimal(7, 2)
+  completedHours Decimal @default(0) @db.Decimal(7, 2)
+
+  status PracticumStatus @default(PLANNED)
+
+  studentId Int
+  student   Student @relation(fields: [studentId], references: [id])
+
+  programId Int
+  program   Program @relation(fields: [programId], references: [id])
+
+  requirementId Int?
+  requirement   PracticumRequirement? @relation(fields: [requirementId], references: [id])
+
+  internalSupervisorId Int?
+  internalSupervisor   Staff? @relation("PracticumInternalSupervisor", fields: [internalSupervisorId], references: [id])
+
+  hourLogs  PracticumHourLog[]
+  approvals PracticumApproval[]
+
+  notes String? @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([studentId])
+  @@index([programId])
+  @@index([status])
+  @@index([internalSupervisorId])
+  @@index([requirementId])
+}
+
+// ==========================================
+// PRACTICUM HOURS LOG
+// ==========================================
+
+model PracticumHourLog {
+  id Int @id @default(autoincrement())
+
+  practicumId Int
+  practicum   PracticumPlacement @relation(fields: [practicumId], references: [id], onDelete: Cascade)
+
+  date     DateTime
+  hours    Decimal  @db.Decimal(6, 2)
+  activity String?  @db.Text
+  notes    String?  @db.Text
+
+  approvalStatus PracticumApprovalStatus @default(PENDING)
+
+  reviewedById Int?
+  reviewedBy   Staff? @relation("PracticumHoursReviewer", fields: [reviewedById], references: [id])
+
+  reviewedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([practicumId])
+  @@index([approvalStatus])
+  @@index([reviewedById])
+}
+
+// ==========================================
+// PRACTICUM SUPERVISOR APPROVALS
+// ==========================================
+
+model PracticumApproval {
+  id Int @id @default(autoincrement())
+
+  practicumId Int
+  practicum   PracticumPlacement @relation(fields: [practicumId], references: [id], onDelete: Cascade)
+
+  approvalType PracticumApprovalType
+  status       PracticumApprovalStatus @default(PENDING)
+
+  approvedById Int?
+  approvedBy   Staff? @relation(fields: [approvedById], references: [id])
+
+  comments   String?   @db.Text
+  approvedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([practicumId])
+  @@index([status])
+  @@index([approvedById])
+}
+
+// ==========================================
+// STUDENT CREDENTIAL AWARDS
+// ==========================================
+
+model CredentialAward {
+  id Int @id @default(autoincrement())
+
+  credentialName  String   @db.VarChar(200)
+  credentialType  String   @db.VarChar(100)
+  awardDate       DateTime
+  referenceNumber String?  @unique @db.VarChar(100)
+  notes           String?  @db.Text
+
+  studentId Int
+  student   Student @relation(fields: [studentId], references: [id])
+
+  programId Int
+  program   Program @relation(fields: [programId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([studentId])
+  @@index([programId])
+}
+
+// ==========================================
+// STUDENT FEES
+// ==========================================
+
+model StudentFee {
+  id              Int       @id @default(autoincrement())
+  title           String    @db.VarChar(150)
+  description     String?   @db.Text
+  amount          Decimal   @db.Decimal(12, 2)
+  dueDate         DateTime?
+  referenceNumber String?   @unique @db.VarChar(100)
+
+  studentId Int
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  academicTermId Int?
+  academicTerm   AcademicTerm? @relation(fields: [academicTermId], references: [id])
+
+  payments FeePayment[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([studentId])
+  @@index([academicTermId])
+  @@index([dueDate])
+}
+
+// ==========================================
+// STUDENT FEE PAYMENTS
+// ==========================================
+
+model FeePayment {
+  id                   Int              @id @default(autoincrement())
+  amount               Decimal          @db.Decimal(12, 2)
+  paymentDate          DateTime         @default(now())
+  paymentMethod        FeePaymentMethod @default(OTHER)
+  status               FeePaymentStatus @default(PENDING)
+  transactionReference String?          @unique @db.VarChar(150)
+  notes                String?          @db.Text
+
+  studentFeeId Int
+  studentFee   StudentFee @relation(fields: [studentFeeId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([studentFeeId])
+  @@index([status])
+  @@index([paymentDate])
 }

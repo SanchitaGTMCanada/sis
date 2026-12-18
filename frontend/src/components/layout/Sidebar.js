@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import {
-  GraduationCap,
   LayoutDashboard,
   Users,
   ClipboardList,
@@ -18,6 +17,7 @@ import {
   BarChart3,
   Settings,
   Building2,
+  GraduationCap,
   X,
   ChevronRight,
   ChevronDown,
@@ -69,6 +69,14 @@ const academicItems = [
   },
 ];
 
+const practicumItems = [
+  {
+    label: "Practicum & Completion",
+    icon: GraduationCap,
+    href: "/practicum",
+  },
+];
+
 const administrationItems = [
   {
     label: "Finance",
@@ -77,14 +85,17 @@ const administrationItems = [
   {
     label: "Staff Management",
     icon: UserRoundCog,
+    href: "/staff",
   },
   {
     label: "Reports & Analytics",
     icon: BarChart3,
+    href: "/reports",
   },
   {
     label: "Settings",
     icon: Settings,
+    href: "/settings",
   },
 ];
 
@@ -151,24 +162,24 @@ export default function Sidebar({
       transition-all duration-200
       ${
         active
-          ? "bg-white/[0.13] text-white"
-          : "text-[#C8BBD2] hover:bg-white/[0.07] hover:text-white"
+          ? "bg-[#FAB23D] text-[#280047] shadow-sm"
+          : "text-white/75 hover:bg-white/10 hover:text-white"
       }
     `;
 
     const content = (
       <>
         {active && (
-          <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#F0B556]" />
+          <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#BF1829]" />
         )}
 
         <Icon
           size={18}
           strokeWidth={1.8}
-          className={`shrink-0 ${
+          className={`shrink-0 transition-colors ${
             active
-              ? "text-[#F0B556]"
-              : "text-[#B8A4C8] group-hover:text-white"
+              ? "text-[#280047]"
+              : "text-[#FAB23D] group-hover:text-[#FFC65C]"
           }`}
         />
 
@@ -180,7 +191,7 @@ export default function Sidebar({
         </span>
 
         {item.count !== undefined && (
-          <span className="rounded-md bg-white/10 px-2 py-0.5 text-[10px] font-semibold text-[#E8DDEE]">
+          <span className="rounded-md bg-white/15 px-2 py-0.5 text-[10px] font-semibold text-white">
             {item.count}
           </span>
         )}
@@ -188,7 +199,7 @@ export default function Sidebar({
         {active && (
           <ChevronRight
             size={15}
-            className="shrink-0 text-[#F0B556]"
+            className="shrink-0 text-[#280047]"
           />
         )}
       </>
@@ -232,8 +243,8 @@ export default function Sidebar({
       transition-all duration-200
       ${
         active
-          ? "bg-white/[0.13] text-white"
-          : "text-[#C8BBD2] hover:bg-white/[0.07] hover:text-white"
+          ? "bg-[#FAB23D] text-[#280047] shadow-sm"
+          : "text-white/70 hover:bg-white/10 hover:text-white"
       }
     `;
 
@@ -246,7 +257,7 @@ export default function Sidebar({
         aria-current={active ? "page" : undefined}
       >
         {active && (
-          <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#F0B556]" />
+          <span className="absolute bottom-2 left-0 top-2 w-[3px] rounded-r-full bg-[#BF1829]" />
         )}
 
         <Icon
@@ -254,8 +265,8 @@ export default function Sidebar({
           strokeWidth={1.8}
           className={`shrink-0 ${
             active
-              ? "text-[#F0B556]"
-              : "text-[#B8A4C8] group-hover:text-white"
+              ? "text-[#280047]"
+              : "text-[#FAB23D] group-hover:text-[#FFC65C]"
           }`}
         />
 
@@ -269,7 +280,7 @@ export default function Sidebar({
         {active && (
           <ChevronRight
             size={15}
-            className="shrink-0 text-[#F0B556]"
+            className="shrink-0 text-[#280047]"
           />
         )}
       </Link>
@@ -281,7 +292,7 @@ export default function Sidebar({
       {/* Mobile Overlay */}
       {open && (
         <div
-          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden"
+          className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
           onClick={onClose}
           aria-hidden="true"
         />
@@ -292,38 +303,32 @@ export default function Sidebar({
         className={`
           fixed inset-y-0 left-0 z-50
           flex h-dvh w-[250px] flex-col
-          overflow-hidden bg-[#280A47] text-white
+          overflow-hidden bg-[#280047] text-white
           transition-transform duration-300
           ${open ? "translate-x-0" : "-translate-x-full"}
           lg:translate-x-0
         `}
       >
         {/* Branding */}
-        <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-white/[0.08] px-5">
+        <div className="flex h-[76px] shrink-0 items-center justify-between border-b border-white/10 px-3 py-2">
           <Link
             href="/"
             onClick={onClose}
-            className="flex items-center gap-3"
+            className="flex h-full min-w-0 flex-1 items-center"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#280A47]">
-              <GraduationCap size={24} />
-            </div>
-
-            <div>
-              <h1 className="text-[17px] font-bold tracking-wide">
-                PI-NC
-              </h1>
-
-              <p className="mt-0.5 text-[9px] tracking-[1px] text-white/50">
-                STUDENT INFORMATION
-              </p>
+            <div className="w-full rounded-lg bg-white px-3 py-3 shadow-sm">
+              <img
+                src="/pinc.png"
+                alt="Polytechnic Institute of Northern Canada"
+                className="h-9 w-full object-contain object-left"
+              />
             </div>
           </Link>
 
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-white/60 transition hover:bg-white/10 hover:text-white lg:hidden"
+            className="ml-3 rounded-lg p-1.5 text-white/70 transition hover:bg-white/10 hover:text-white lg:hidden"
             aria-label="Close sidebar"
           >
             <X size={19} />
@@ -335,7 +340,7 @@ export default function Sidebar({
 
           {/* Workspace */}
           <div className="mb-6">
-            <p className="mb-2 px-3 text-[9px] font-bold tracking-[1.7px] text-[#B8A4C8]/65">
+            <p className="mb-2 px-3 text-[9px] font-bold tracking-[1.7px] text-[#FAB23D]/80">
               WORKSPACE
             </p>
 
@@ -346,7 +351,7 @@ export default function Sidebar({
 
           {/* Academic Management */}
           <div className="mb-6">
-            <p className="mb-2 px-3 text-[9px] font-bold tracking-[1.7px] text-[#B8A4C8]/65">
+            <p className="mb-2 px-3 text-[9px] font-bold tracking-[1.7px] text-[#FAB23D]/80">
               ACADEMIC MANAGEMENT
             </p>
 
@@ -362,8 +367,8 @@ export default function Sidebar({
                 transition-all duration-200
                 ${
                   isAcademicActive
-                    ? "bg-white/[0.13] text-white"
-                    : "text-[#C8BBD2] hover:bg-white/[0.07] hover:text-white"
+                    ? "bg-white/15 text-white"
+                    : "text-white/75 hover:bg-white/10 hover:text-white"
                 }
               `}
             >
@@ -372,8 +377,8 @@ export default function Sidebar({
                 strokeWidth={1.8}
                 className={
                   isAcademicActive
-                    ? "text-[#F0B556]"
-                    : "text-[#B8A4C8] group-hover:text-white"
+                    ? "text-[#FAB23D]"
+                    : "text-[#FAB23D] group-hover:text-[#FFC65C]"
                 }
               />
 
@@ -387,12 +392,12 @@ export default function Sidebar({
               {academicOpen ? (
                 <ChevronDown
                   size={15}
-                  className="shrink-0 text-[#F0B556]"
+                  className="shrink-0 text-[#FAB23D]"
                 />
               ) : (
                 <ChevronRight
                   size={15}
-                  className="shrink-0 text-[#B8A4C8]"
+                  className="shrink-0 text-[#FAB23D]"
                 />
               )}
             </button>
@@ -409,16 +414,27 @@ export default function Sidebar({
               `}
             >
               <div className="min-h-0 overflow-hidden">
-                <div className="ml-4 mt-2 space-y-1 border-l border-white/10 pl-2">
+                <div className="ml-4 mt-2 space-y-1 border-l border-[#FAB23D]/30 pl-2">
                   {academicItems.map(renderAcademicItem)}
                 </div>
               </div>
             </div>
           </div>
 
+          {/* Practicum & Completion - separate module */}
+          <div className="mb-6">
+            <p className="mb-2 px-3 text-[9px] font-bold tracking-[1.7px] text-[#FAB23D]/80">
+              PRACTICUM & COMPLETION
+            </p>
+
+            <div className="space-y-1">
+              {practicumItems.map(renderNavigationItem)}
+            </div>
+          </div>
+
           {/* Administration */}
           <div className="mb-6">
-            <p className="mb-2 px-3 text-[9px] font-bold tracking-[1.7px] text-[#B8A4C8]/65">
+            <p className="mb-2 px-3 text-[9px] font-bold tracking-[1.7px] text-[#FAB23D]/80">
               ADMINISTRATION
             </p>
 
@@ -429,9 +445,9 @@ export default function Sidebar({
         </nav>
 
         {/* Bottom Profile */}
-        <div className="shrink-0 border-t border-white/[0.08] bg-[#280A47] p-3">
-          <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.06] p-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#F0B556]/15 text-sm font-bold text-[#F0B556]">
+        <div className="shrink-0 border-t border-white/10 bg-[#1C0035] p-3">
+          <div className="flex items-center gap-3 rounded-xl border border-[#FAB23D]/20 bg-white/[0.06] p-3">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#FAB23D] text-sm font-bold text-[#280047]">
               A
             </div>
 
@@ -440,14 +456,14 @@ export default function Sidebar({
                 PI-NC Administration
               </p>
 
-              <p className="mt-1 text-[9px] text-white/45">
+              <p className="mt-1 text-[9px] text-white/55">
                 Management Portal
               </p>
             </div>
 
             <Settings
               size={15}
-              className="shrink-0 text-white/40"
+              className="shrink-0 text-[#FAB23D]"
             />
           </div>
         </div>

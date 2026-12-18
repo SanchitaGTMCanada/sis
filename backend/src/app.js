@@ -11,6 +11,11 @@ const programRoutes = require("./routes/programRoutes");
 const studentRoutes = require("./routes/studentRoutes");
 const taskRoutes = require("./routes/taskRoutes");
 const eventRoutes = require("./routes/eventRoutes");
+const staffRoutes = require("./routes/staffRoutes");
+const settingsRoutes = require("./routes/settingsRoutes");
+const admissionRoutes = require("./routes/admissionRoutes");
+const practicumRoutes = require("./routes/practicumRoutes");
+const practicumHourRoutes = require("./routes/practicumHourRoutes");
 
 const app = express();
 
@@ -37,6 +42,11 @@ app.use("/api/programs", programRoutes);
 app.use("/api/students", studentRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use("/api/events", eventRoutes);
+app.use("/api/staff", staffRoutes);
+app.use("/api/settings", settingsRoutes);
+app.use("/api/admissions", admissionRoutes);
+app.use("/api/practicum", practicumRoutes);
+app.use("/api/practicum", practicumHourRoutes);
 
 // API health check
 app.get("/api/health", (req, res) => {
