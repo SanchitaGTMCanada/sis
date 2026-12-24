@@ -88,6 +88,11 @@ const administrationItems = [
     href: "/staff",
   },
   {
+    label: "Faculty",
+    icon: GraduationCap,
+    href: "/faculty",
+  },
+  {
     label: "Reports & Analytics",
     icon: BarChart3,
     href: "/reports",

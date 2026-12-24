@@ -108,6 +108,12 @@ exports.createStaff = async (req, res) => {
       departmentId,
       joinedDate,
       isActive,
+
+      // NEW FACULTY FIELDS
+      qualification,
+      specialization,
+      experience,
+      biography,
     } = req.body;
 
     if (
@@ -166,6 +172,15 @@ exports.createStaff = async (req, res) => {
         departmentId: Number(departmentId),
         joinedDate: joinedDate ? new Date(joinedDate) : new Date(),
         isActive: isActive !== undefined ? Boolean(isActive) : true,
+
+        // NEW FACULTY INFORMATION
+        qualification: qualification?.trim() || null,
+        specialization: specialization?.trim() || null,
+        experience:
+          experience !== undefined && experience !== null
+            ? Number(experience)
+            : null,
+        biography: biography?.trim() || null,
       },
       include: {
         department: true,
@@ -227,6 +242,12 @@ exports.updateStaff = async (req, res) => {
       departmentId,
       joinedDate,
       isActive,
+
+      // NEW FACULTY FIELDS
+      qualification,
+      specialization,
+      experience,
+      biography,
     } = req.body;
 
     if (departmentId !== undefined) {
@@ -248,29 +269,57 @@ exports.updateStaff = async (req, res) => {
         ...(staffCode !== undefined && {
           staffCode: staffCode.trim(),
         }),
+
         ...(name !== undefined && {
           name: name.trim(),
         }),
+
         ...(email !== undefined && {
           email: email.trim().toLowerCase(),
         }),
+
         ...(phone !== undefined && {
           phone: phone?.trim() || null,
         }),
+
         ...(designation !== undefined && {
           designation: designation.trim(),
         }),
+
         ...(staffRole !== undefined && {
           staffRole: staffRole.trim(),
         }),
+
         ...(departmentId !== undefined && {
           departmentId: Number(departmentId),
         }),
+
         ...(joinedDate !== undefined && {
           joinedDate: new Date(joinedDate),
         }),
+
         ...(isActive !== undefined && {
           isActive: Boolean(isActive),
+        }),
+
+        // NEW FACULTY INFORMATION
+        ...(qualification !== undefined && {
+          qualification: qualification?.trim() || null,
+        }),
+
+        ...(specialization !== undefined && {
+          specialization: specialization?.trim() || null,
+        }),
+
+        ...(experience !== undefined && {
+          experience:
+            experience !== null && experience !== ""
+              ? Number(experience)
+              : null,
+        }),
+
+        ...(biography !== undefined && {
+          biography: biography?.trim() || null,
         }),
       },
       include: {

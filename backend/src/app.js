@@ -16,6 +16,7 @@ const settingsRoutes = require("./routes/settingsRoutes");
 const admissionRoutes = require("./routes/admissionRoutes");
 const practicumRoutes = require("./routes/practicumRoutes");
 const practicumHourRoutes = require("./routes/practicumHourRoutes");
+const facultyPayoutRoutes = require("./routes/facultyPayoutRoutes");
 
 const app = express();
 
@@ -47,6 +48,7 @@ app.use("/api/settings", settingsRoutes);
 app.use("/api/admissions", admissionRoutes);
 app.use("/api/practicum", practicumRoutes);
 app.use("/api/practicum", practicumHourRoutes);
+app.use("/api/faculty-payouts", facultyPayoutRoutes);
 
 // API health check
 app.get("/api/health", (req, res) => {

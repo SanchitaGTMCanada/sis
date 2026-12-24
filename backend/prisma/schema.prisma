@@ -66,6 +66,15 @@ enum FeePaymentStatus {
   REFUNDED
 }
 
+// ==========================================
+// FACULTY PAYOUT MANAGEMENT
+// ==========================================
+
+enum FacultyPayoutStatus {
+  PENDING
+  PAID
+}
+
 enum PracticumStatus {
   NOT_STARTED
   PLANNED
@@ -131,6 +140,15 @@ model Staff {
 
   departmentId Int
   department   Department @relation(fields: [departmentId], references: [id])
+
+  // Faculty-specific information
+  qualification  String? @db.VarChar(255)
+  specialization String? @db.VarChar(255)
+  experience     Int?
+  biography      String? @db.Text
+
+  // Faculty payout relationship
+  payouts FacultyPayout[]
 
   // Practicum relationships
   practicumSupervisions  PracticumPlacement[] @relation("PracticumInternalSupervisor")
@@ -593,4 +611,37 @@ model FeePayment {
   @@index([studentFeeId])
   @@index([status])
   @@index([paymentDate])
+}
+
+// ==========================================
+// FACULTY PAYOUTS
+// ==========================================
+
+model FacultyPayout {
+  id Int @id @default(autoincrement())
+
+  staffId Int
+  staff   Staff @relation(fields: [staffId], references: [id])
+
+  // Manually selected payout period
+  month Int
+  year  Int
+
+  // Manually entered payout amount
+  amount Decimal @db.Decimal(12, 2)
+
+  status FacultyPayoutStatus @default(PENDING)
+
+  paymentDate          DateTime?
+  paymentMethod        String?   @db.VarChar(50)
+  transactionReference String?   @db.VarChar(150)
+  remarks              String?   @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // One payout record per faculty member per month
+  @@unique([staffId, month, year])
+  @@index([month, year])
+  @@index([status])
 }

@@ -1,3 +1,4 @@
+
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export async function apiRequest(endpoint, options = {}) {
@@ -262,6 +263,51 @@ export async function toggleStaffStatus(id) {
 export async function deleteStaff(id) {
   return apiRequest(`/staff/${id}`, {
     method: "DELETE",
+  });
+}
+
+// ==========================================
+// FACULTY PAYOUT
+// ==========================================
+
+export async function getFacultyPayouts(params = {}) {
+  const query = new URLSearchParams();
+
+  if (params.search) query.set("search", params.search);
+  if (params.staffId) query.set("staffId", params.staffId);
+  if (params.month) query.set("month", params.month);
+  if (params.year) query.set("year", params.year);
+  if (params.status) query.set("status", params.status);
+
+  const queryString = query.toString();
+
+  return apiRequest(
+    `/faculty-payouts${queryString ? `?${queryString}` : ""}`
+  );
+}
+
+export async function getFacultyPayoutById(id) {
+  return apiRequest(`/faculty-payouts/${id}`);
+}
+
+export async function createFacultyPayout(data) {
+  return apiRequest("/faculty-payouts", {
+    method: "POST",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function updateFacultyPayout(id, data) {
+  return apiRequest(`/faculty-payouts/${id}`, {
+    method: "PUT",
+    body: JSON.stringify(data),
+  });
+}
+
+export async function updateFacultyPayoutStatus(id, data) {
+  return apiRequest(`/faculty-payouts/${id}/status`, {
+    method: "PATCH",
+    body: JSON.stringify(data),
   });
 }
 
